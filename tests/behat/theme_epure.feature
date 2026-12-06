@@ -16,7 +16,7 @@ Feature: From the guide of the theme Épure to the plugin, without losing anythi
       | quiz     | HYG    | Final quiz | quiz1    | 1800      |
     And I am on the "Hygiene" course page logged in as admin
     And I navigate to "Accessibility of the course" in current page administration
-    And I set the field "Learners who need more time can get it" to "1"
+    And I confirm the accessibility point "Learners who need more time can get it"
     And I press "Save changes"
     And I should see "The confirmations are saved."
     # The guide of the theme off: the plugin takes over, with the confirmation.
