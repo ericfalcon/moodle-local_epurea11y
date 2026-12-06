@@ -40,6 +40,16 @@ jobs:
         ports:
           - 3306:3306
         options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 5
+      # MySQL beside MariaDB, on its own port: the Moodle Marketplace asks for the MySQL family and PostgreSQL.
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_CHARACTER_SET_SERVER: utf8mb4
+          MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+        ports:
+          - 3307:3306
+        options: --health-cmd="mysqladmin ping" --health-interval 10s --health-timeout 5s --health-retries 5
 
     strategy:
       fail-fast: false
@@ -48,6 +58,7 @@ jobs:
           # Moodle 5.3, the oldest and newest PHP, PostgreSQL and MariaDB.
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17' }
           - { branch: MOODLE_503_STABLE, php: '8.4', db: mariadb }
+          - { branch: MOODLE_503_STABLE, php: '8.4', db: mysqli }
           # With other themes installed: Épure (its data taken, kept the same and given back: tests/sync_test.php,
           # tests/behat/theme_epure.feature), and Boost Union, Moove and Edwiser RemUI as the theme of the site, where
           # the scenarios of the plugin are run (Behat suite of the theme). RemUI is not public: its zip is taken from
@@ -118,7 +129,7 @@ jobs:
         if: ${{ env.SKIP != '1' }}
         run: |
           rm -rf ./repo/.git
-          moodle-plugin-ci install --plugin ./repo --db-host=127.0.0.1
+          moodle-plugin-ci install --plugin ./repo --db-host=127.0.0.1 ${{ matrix.db == 'mysqli' && '--db-port=3307' || '' }}
         env:
           DB: ${{ matrix.db || 'pgsql' }}
           MOODLE_BRANCH: ${{ matrix.branch }}
