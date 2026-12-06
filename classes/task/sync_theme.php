@@ -38,6 +38,7 @@ class sync_theme extends \core\task\scheduled_task {
      * Makes the tables the same.
      */
     public function execute() {
+        \local_epurea11y\sync::statements();
         $from = \local_epurea11y\sync::run();
         mtrace($from === null ? 'Theme Épure not installed: nothing to do.' : 'Guide of the ' . $from . ' copied.');
     }
