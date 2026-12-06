@@ -66,17 +66,16 @@ jobs:
           - { branch: MOODLE_405_STABLE, php: '8.3', db: mysqli }
           - { branch: MOODLE_503_STABLE, php: '8.4', db: mysqli }
           # With other themes installed: Épure (its data taken, kept the same and given back: tests/sync_test.php,
-          # tests/behat/theme_epure.feature), and Boost Union, Moove and Edwiser RemUI as the theme of the site, where
-          # the scenarios of the plugin are run (Behat suite of the theme). RemUI is not public: its zip is taken from
-          # the secret REMUI_ZIP_URL, and its job is skipped without it.
+          # tests/behat/theme_epure.feature), and Boost Union, Moove and Pimenko as the theme of the site, where the
+          # scenarios of the plugin are run (Behat suite of the theme).
           - { branch: MOODLE_405_STABLE, php: '8.3', theme: epure }
           - { branch: MOODLE_405_STABLE, php: '8.3', theme: boost_union }
           - { branch: MOODLE_405_STABLE, php: '8.3', theme: moove }
-          - { branch: MOODLE_405_STABLE, php: '8.3', theme: remui }
+          - { branch: MOODLE_405_STABLE, php: '8.3', theme: pimenko }
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: epure }
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: boost_union }
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: moove }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: remui }
+          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: pimenko }
 
           # The development version of Moodle: it tells early what changes, without blocking a merge.
           - { branch: main, php: '8.4', pg: '17', experimental: true }
@@ -107,15 +106,13 @@ jobs:
           sudo locale-gen en_AU.UTF-8
           echo "NVM_DIR=$HOME/.nvm" >> $GITHUB_ENV
 
-      # The theme of the job, its own scenarios left out (they are run in its repository): Épure, Boost Union and Moove
-      # from their public repositories, at the branch of the version of Moodle (Moove has no branch for Moodle 5.3 yet:
-      # its main is for it); Edwiser RemUI, sold, from the zip of the secret REMUI_ZIP_URL (its directory, or those of
-      # the plugins it comes with, at the root of the zip), the job skipped without it.
+      # The theme of the job, from its public repository, its own scenarios left out (they are run in its repository):
+      # Épure from its main, Boost Union, Moove and Pimenko from the branch of the version of Moodle (Moove has no branch
+      # for Moodle 5.3 yet: its main is for it).
       - name: Add the theme ${{ matrix.theme }}
         if: ${{ matrix.theme }}
         env:
           MOODLE_BRANCH: ${{ matrix.branch }}
-          REMUI_ZIP_URL: ${{ secrets.REMUI_ZIP_URL }}
         run: |
           case "${{ matrix.theme }}" in
             epure) moodle-plugin-ci add-plugin --branch main ericfalcon/moodle-theme_epure ;;
@@ -125,21 +122,11 @@ jobs:
               git ls-remote --exit-code --heads https://github.com/willianmano/moodle-theme_moove "$branch" >/dev/null || branch=main
               moodle-plugin-ci add-plugin --branch "$branch" willianmano/moodle-theme_moove
               ;;
-            remui)
-              if [ -z "$REMUI_ZIP_URL" ]; then
-                echo "::warning::No secret REMUI_ZIP_URL: the plugin is not tested with Edwiser RemUI."
-                echo "SKIP=1" >> "$GITHUB_ENV"
-                exit 0
-              fi
-              mkdir -p moodle-plugin-ci-plugins
-              curl -fsSL "$REMUI_ZIP_URL" -o "$RUNNER_TEMP/remui.zip"
-              unzip -q "$RUNNER_TEMP/remui.zip" -d moodle-plugin-ci-plugins
-              ;;
+            pimenko) moodle-plugin-ci add-plugin --branch "$MOODLE_BRANCH" DigiDago/moodle-theme_pimenko ;;
           esac
           find moodle-plugin-ci-plugins -path '*/tests/behat/*.feature' -delete
 
       - name: Install Moodle and the plugin
-        if: ${{ env.SKIP != '1' }}
         run: |
           rm -rf ./repo/.git
           moodle-plugin-ci install --plugin ./repo --db-host=127.0.0.1 ${{ matrix.db == 'mysqli' && '--db-port=3307' || '' }}
@@ -148,40 +135,40 @@ jobs:
           MOODLE_BRANCH: ${{ matrix.branch }}
 
       - name: PHP lint
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci phplint
 
       - name: Moodle code checker
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpcs --max-warnings 0
 
       - name: Moodle PHPDoc checker
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpdoc --max-warnings 0
 
       - name: Validating
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci validate
 
       - name: Check upgrade savepoints
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci savepoints
 
       - name: Mustache lint
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci mustache
 
       # The JavaScript built (amd/build) the same as its sources (amd/src), linted.
       - name: Grunt
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
       - name: PHPUnit tests
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpunit --fail-on-warning
 
       - name: Behat tests
-        if: ${{ !cancelled() && env.SKIP != '1' }}
+        if: ${{ !cancelled() }}
         run: >-
           moodle-plugin-ci behat --profile chrome --dump
           --suite ${{ (matrix.theme && matrix.theme != 'epure') && matrix.theme || 'default' }}
