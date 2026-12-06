@@ -14,6 +14,12 @@ local plugin: it works with any theme (Boost, Classic, a theme of your own…).
   without a text alternative, text of low contrast, vague link, untagged PDF, SCORM package…), with their fix.
 - **Scores and coverage**: the accessibility score of each course and its history (Site administration > Reports), the
   coverage of the RGAA, of the EN 301 549 and of the WCAG, and the checklist of a course.
+- **Accessibility statement**: filled in step by step (Site administration > Plugins > Local plugins > Accessibility
+  statement), from a model, published at `/local/epurea11y/statement.php`, with its mention (« Accessibility: partially
+  compliant ») and a link at the foot of every page. With IOMAD, a statement for each company.
+- **Preview of the files**: the files of the resources of a course open in a window on the page of the course, with the
+  previous and next files; the text of a Word, OpenDocument, PDF or spreadsheet document is shown beside it (text
+  version), read on the server. Can be turned off (setting « Preview of the files »).
 
 ## Requirements
 
@@ -59,13 +65,22 @@ one to the other. This is the only place where the plugin writes into the tables
   dropped.
 - Turning from the guide of the theme to the guide of the plugin (or back) merges first what was done on each side.
 
+The accessibility statement follows the same rules: the plugin keeps it in its own table (`local_epurea11y_statement`),
+copied both ways with the settings of the theme, field by field (what changed on one side only is taken; a field changed
+on both sides keeps the value of the one that shows the statement: the theme when Épure is the theme of the site), at
+the installation and the uninstallation of either, at each change, and every hour.
+
+Only one of them shows the statement, its mention and the preview: on a page drawn by Épure, the theme; with any other
+theme, the plugin. Never both.
+
 The points confirmed are backed up and restored with the course. The scores are not: they are computed again from the
 content of the course restored.
 
 ## Privacy
 
 The plugin stores, for each point confirmed, the user who confirmed it (Privacy API: export and deletion). The scores
-of the courses hold no personal data.
+of the courses hold no personal data, nor does the accessibility statement. The text of the documents read for the
+preview is kept in the cache of Moodle, by the content of the file, never with the user who read it.
 
 ## Porting the changes of Épure
 

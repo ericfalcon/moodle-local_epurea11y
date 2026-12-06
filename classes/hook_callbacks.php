@@ -17,8 +17,9 @@
 namespace local_epurea11y;
 
 /**
- * Hook callbacks of local_epurea11y: what the guide « Accessibility of the course » adds to the pages, whatever the
- * theme.
+ * Hook callbacks of local_epurea11y: what the guide « Accessibility of the course », the accessibility statement and the
+ * preview of the files add to the pages, whatever the theme. On the pages drawn by the theme Épure, the statement and
+ * the preview are its own: the plugin adds none ({@see sync::epure_page()}).
  *
  * @package    local_epurea11y
  * @copyright  2026 Eric Falcon
@@ -39,6 +40,27 @@ class hook_callbacks {
     }
 
     /**
+     * The link to the accessibility statement in the footer of the page (in the window « ? » of Boost), once published.
+     *
+     * @param \core\hook\output\before_standard_footer_html_generation $hook Hook.
+     */
+    public static function before_standard_footer_html_generation(
+        \core\hook\output\before_standard_footer_html_generation $hook
+    ): void {
+        global $PAGE;
+        if (accessibility_statement::shown($PAGE)) {
+            $hook->add_html(\html_writer::div(\html_writer::link(
+                accessibility_statement::url(),
+                get_string('a11ystatement', 'local_epurea11y')
+            ), 'epure-a11y-footer-link'));
+        }
+    }
+
+    /**
+     * Under the content of every page, the mention of the accessibility statement, once published. For whoever is
+     * logged in: the files of a course opened in a preview, without leaving it; the text of the document of a resource
+     * under it, in its page.
+     *
      * For the teachers: the contents of the editors checked for the common mistakes of accessibility when a form is
      * saved; on the page of a course in edit mode, what the guide finds, under the header, and the points of each
      * activity beside its name.
@@ -47,10 +69,34 @@ class hook_callbacks {
      */
     public static function before_footer_html_generation(\core\hook\output\before_footer_html_generation $hook): void {
         global $PAGE, $OUTPUT;
-        if (
-            during_initial_install() || !isloggedin() || isguestuser() || $PAGE->pagelayout === 'maintenance'
-                || !course_accessibility::enabled()
-        ) {
+        if (during_initial_install() || $PAGE->pagelayout === 'maintenance') {
+            return;
+        }
+        if (accessibility_statement::shown($PAGE)) {
+            $hook->add_html($OUTPUT->render_from_template('local_epurea11y/a11y_mention', accessibility_statement::mention()));
+        }
+        if (!isloggedin() || isguestuser()) {
+            return;
+        }
+
+        // The files of the resources that open in the preview, without leaving the course.
+        if (file_preview::applies($PAGE) && ($files = file_preview::items($PAGE->course))) {
+            $PAGE->requires->js_call_amd('local_epurea11y/file_preview', 'init');
+            $hook->add_html(\html_writer::tag(
+                'script',
+                json_encode(['files' => $files], JSON_HEX_TAG | JSON_HEX_AMP),
+                ['type' => 'application/json', 'id' => 'epure-file-preview-data']
+            ));
+        }
+        // The text of the document of a resource shown in its page (a PDF embedded…): to read, and to hear read aloud.
+        if (file_preview::enabled($PAGE) && $PAGE->pagetype === 'mod-resource-view' && $PAGE->cm) {
+            $file = file_preview::main_file($PAGE->cm);
+            if ($file && document_text::supported((string) $file->get_mimetype())) {
+                $PAGE->requires->js_call_amd('local_epurea11y/resource_text', 'init', [(int) $PAGE->cm->id]);
+            }
+        }
+
+        if (!course_accessibility::enabled()) {
             return;
         }
         $courseid = !empty($PAGE->course->id) && (int) $PAGE->course->id !== (int) SITEID ? (int) $PAGE->course->id : 0;
