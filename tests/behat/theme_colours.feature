@@ -14,8 +14,8 @@ Feature: The colours chosen for the theme, checked against a contrast of 4.5:1, 
     Then I should see "Colours under a contrast of 4.5:1: 1."
     And I should see "#F98012" in the "brandcolor" "table_row"
     And I should see "2.58:1, under 4.5:1" in the "brandcolor" "table_row"
-    And "Copy" "button" in the "brandcolor" "table_row" should exist
-    And "Settings of the theme" "link" in the "brandcolor" "table_row" should exist
+    And "Copy" "button" should exist in the "brandcolor" "table_row"
+    And "Settings of the theme" "link" should exist in the "brandcolor" "table_row"
     And the "region-main" "region" should meet accessibility standards
 
   Scenario: The contrast of a colour is told as it is chosen in the settings of the theme, with a button to use the suggestion
