@@ -55,31 +55,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Boost, the theme of Moodle, is the theme of the site of the jobs without a theme.
-          # Every supported version of Moodle (4.5 to 5.3), on PostgreSQL and MariaDB, the oldest and newest PHP.
-          - { branch: MOODLE_405_STABLE, php: '8.1' }
-          - { branch: MOODLE_405_STABLE, php: '8.3', db: mariadb }
-          - { branch: MOODLE_500_STABLE, php: '8.3' }
-          - { branch: MOODLE_501_STABLE, php: '8.3', db: mariadb }
-          - { branch: MOODLE_502_STABLE, php: '8.3' }
+          # Every version of Moodle, with its databases and its themes, is tested on its own branch (MOODLE_405_STABLE to
+          # MOODLE_503_STABLE). On main, where the work is done before it goes to them, the newest version only, with
+          # Boost: the same jobs twice would spend the minutes of GitHub Actions for nothing.
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17' }
-          - { branch: MOODLE_503_STABLE, php: '8.4', db: mariadb }
-          - { branch: MOODLE_405_STABLE, php: '8.3', db: mysqli }
-          - { branch: MOODLE_503_STABLE, php: '8.4', db: mysqli }
-          # With other themes installed: Épure (its data taken, kept the same and given back: tests/sync_test.php,
-          # tests/behat/theme_epure.feature), and Boost Union, Moove, Pimenko and Classic as the theme of the site, where
-          # the scenarios of the plugin are run (Behat suite of the theme).
-          - { branch: MOODLE_405_STABLE, php: '8.3', theme: epure }
-          - { branch: MOODLE_405_STABLE, php: '8.3', theme: boost_union }
-          - { branch: MOODLE_405_STABLE, php: '8.3', theme: moove }
-          - { branch: MOODLE_405_STABLE, php: '8.3', theme: pimenko }
-          - { branch: MOODLE_405_STABLE, php: '8.3', theme: classic }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: epure }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: boost_union }
-          # Moove has no version for Moodle 5.3 yet: its main branch is tried, without blocking the merge.
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: moove, experimental: true }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: pimenko }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: classic }
 
           # The development version of Moodle: it tells early what changes, without blocking a merge.
           - { branch: main, php: '8.4', pg: '17', experimental: true }
