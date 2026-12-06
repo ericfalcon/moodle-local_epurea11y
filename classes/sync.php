@@ -216,7 +216,7 @@ class sync {
      * still on the disk or not.
      *
      * @param string|null $site The setting of the site to consider, its current one by default.
-     * @param array<string, string> $companies Settings of IOMAD companies to consider in place of their current ones.
+     * @param string[] $companies Settings of IOMAD companies to consider in place of their current ones.
      * @return bool
      */
     public static function theme_config_on(?string $site = null, array $companies = []): bool {
