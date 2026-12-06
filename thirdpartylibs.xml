@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>thirdparty/pdfparser</location>
+    <name>smalot/pdfparser (with symfony/polyfill-mbstring, for the text of the PDF files)</name>
+    <version>2.13.1</version>
+    <license>LGPL</license>
+    <licenseversion>3.0</licenseversion>
+    <repository>https://github.com/smalot/pdfparser</repository>
+  </library>
+</libraries>

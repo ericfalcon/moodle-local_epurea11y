@@ -6,6 +6,10 @@
 - The content checker of the editors (alternatives, contrasts, languages, links, documents, SCORM packages).
 - The scores of accessibility of the courses, their history, and the coverage of the RGAA, of the EN 301 549 and of
   the WCAG, with the checklist of a course.
+- The accessibility statement, filled in step by step from a model, with its mention and a link at the foot of every
+  page (one statement per company with IOMAD).
+- The preview of the files of a course, with the text version of Word, OpenDocument, PDF and spreadsheet documents.
 - Moves to and from the theme Épure without any loss: the confirmations and the scores are copied from the theme at the
   installation, kept the same while both are installed, taken back before the theme is uninstalled, and given to the
-  theme when the plugin is uninstalled.
+  theme when the plugin is uninstalled. The accessibility statement too, field by field. Only one of the theme and the
+  plugin shows the statement and the preview.

@@ -20,7 +20,8 @@ namespace local_epurea11y;
  * Tests of the confirmations and the scores kept the same as those of the theme Épure: no data lost going from the theme
  * to the plugin, nor back.
  *
- * Without the theme, its tables are made for the test (temporary tables of the same columns).
+ * Without the theme, its tables are made for the test (tables of the same columns, dropped after the test: MySQL
+ * cannot read a temporary table twice in one query).
  *
  * @package    local_epurea11y
  * @copyright  2026 Eric Falcon
@@ -51,7 +52,7 @@ final class sync_test extends \advanced_testcase {
             $definition->setName($table['theme']);
             $definition->setPrevious(null);
             $definition->setNext(null);
-            $dbman->create_temp_table($definition);
+            $dbman->create_table($definition);
         }
         $this->temporary = true;
     }
@@ -299,5 +300,127 @@ final class sync_test extends \advanced_testcase {
         $this->assertSame(['colour' => 1000, 'deadlines' => 1000], $this->points('local_epurea11y_check'));
         $this->assertSame(['colour' => 1000, 'deadlines' => 1000], $this->points('theme_epure_a11ycheck'));
         $this->assertSame('plugin', get_config('local_epurea11y', 'syncsource'));
+    }
+
+    /**
+     * The theme taken as installed, with no setting of the statement, and the copy started afresh.
+     */
+    protected function theme_without_statement(): void {
+        if (!sync::theme_installed()) {
+            set_config('version', 2026010100, 'theme_epure');
+        }
+        foreach (array_keys((array) get_config('theme_epure')) as $name) {
+            if (in_array($name, accessibility_statement::names(), true) || str_starts_with($name, 'companya11y_')) {
+                unset_config($name, 'theme_epure');
+            }
+        }
+        unset_config('statementsync', 'local_epurea11y');
+    }
+
+    /**
+     * The first time, a setting filled on one side only is taken from it: the statements of the theme (the platform and
+     * an IOMAD company) come into the plugin, those of the plugin go into the theme.
+     */
+    public function test_statements_first_time(): void {
+        $this->theme_without_statement();
+        set_config('a11yentity', 'Clinique', 'theme_epure');
+        set_config('companya11y_5', json_encode(['a11ystatus' => 'partial', 'a11yentity' => 'Company']), 'theme_epure');
+        accessibility_statement::write(0, ['a11ycontact' => 'support@example.com']);
+
+        sync::statements();
+
+        $this->assertSame('Clinique', accessibility_statement::values()->a11yentity);
+        $this->assertSame('partial', accessibility_statement::values(5)->a11ystatus);
+        $this->assertSame('support@example.com', get_config('theme_epure', 'a11ycontact'));
+        $this->assertEquals(accessibility_statement::all(), sync::theme_statements());
+        $this->assertNotFalse(get_config('local_epurea11y', 'statementsync'));
+    }
+
+    /**
+     * Afterwards, what changed on one side is taken from it, setting by setting; a setting changed on both sides is
+     * taken from the plugin, or from the theme when it is the theme of the site. A setting emptied is emptied on the
+     * other side, a statement of a company removed is removed.
+     */
+    public function test_statements_changes(): void {
+        global $CFG;
+        $this->theme_without_statement();
+        accessibility_statement::write(0, ['a11yentity' => 'Clinique', 'a11yrate' => '50 %', 'a11yauditor' => 'Audit']);
+        accessibility_statement::write(5, ['a11yentity' => 'Company']);
+        sync::statements();
+
+        set_config('a11yrate', '75 %', 'theme_epure');
+        accessibility_statement::write(0, ['a11ystatus' => 'partial', 'a11yauditor' => '']);
+        unset_config('companya11y_5', 'theme_epure');
+        sync::statements();
+        $this->assertSame('75 %', accessibility_statement::values()->a11yrate);
+        $this->assertSame('partial', get_config('theme_epure', 'a11ystatus'));
+        $this->assertSame('', get_config('theme_epure', 'a11yauditor'));
+        $this->assertSame('', accessibility_statement::values(5)->a11yentity);
+
+        set_config('a11yentity', 'From the theme', 'theme_epure');
+        accessibility_statement::write(0, ['a11yentity' => 'From the plugin']);
+        $CFG->theme = 'boost';
+        sync::statements();
+        $this->assertSame('From the plugin', get_config('theme_epure', 'a11yentity'));
+
+        set_config('a11yentity', 'From the theme', 'theme_epure');
+        accessibility_statement::write(0, ['a11yentity' => 'From the plugin again']);
+        $CFG->theme = 'epure';
+        sync::statements();
+        $this->assertSame('From the theme', accessibility_statement::values()->a11yentity);
+    }
+
+    /**
+     * The theme uninstalled then installed again: its last statement taken before, the copy started afresh, so that its
+     * empty settings, at its new installation, do not empty those of the plugin, which go back to the theme.
+     */
+    public function test_statements_theme_uninstalled_and_installed_again(): void {
+        $this->theme_without_statement();
+        set_config('a11yentity', 'Clinique', 'theme_epure');
+        sync::statements();
+        set_config('a11ystatus', 'full', 'theme_epure');
+
+        sync::before_theme_uninstall();
+        $this->assertSame('full', accessibility_statement::values()->a11ystatus);
+        $this->assertFalse(get_config('local_epurea11y', 'statementsync'));
+
+        // Its settings removed with it, then it is installed again.
+        $this->theme_without_statement();
+        sync::statements();
+        $this->assertSame('Clinique', accessibility_statement::values()->a11yentity);
+        $this->assertSame('Clinique', get_config('theme_epure', 'a11yentity'));
+        $this->assertSame('full', get_config('theme_epure', 'a11ystatus'));
+    }
+
+    /**
+     * Without the theme, nothing is copied, and the next time starts afresh.
+     */
+    public function test_statements_without_theme(): void {
+        if (\core_component::get_component_directory('theme_epure') !== null) {
+            $this->markTestSkipped('The theme Épure is installed.');
+        }
+        unset_config('version', 'theme_epure');
+        set_config('statementsync', '{}', 'local_epurea11y');
+        accessibility_statement::write(0, ['a11yentity' => 'Clinique']);
+        sync::statements();
+        $this->assertFalse(get_config('theme_epure', 'a11yentity'));
+        $this->assertFalse(get_config('local_epurea11y', 'statementsync'));
+    }
+
+    /**
+     * The plugin installed beside the theme takes its statement; uninstalled, it gives it its own.
+     */
+    public function test_statements_install_and_uninstall(): void {
+        global $CFG;
+        $this->theme_without_statement();
+        set_config('a11yentity', 'Clinique', 'theme_epure');
+        require_once($CFG->dirroot . '/local/epurea11y/db/install.php');
+        xmldb_local_epurea11y_install();
+        $this->assertSame('Clinique', accessibility_statement::values()->a11yentity);
+
+        accessibility_statement::write(0, ['a11ystatus' => 'none']);
+        require_once($CFG->dirroot . '/local/epurea11y/db/uninstall.php');
+        xmldb_local_epurea11y_uninstall();
+        $this->assertSame('none', get_config('theme_epure', 'a11ystatus'));
     }
 }

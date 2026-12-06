@@ -189,19 +189,12 @@ class accessibility_coverage {
     }
 
     /**
-     * The accessibility statement of the platform, written with the theme Épure, when it is published.
+     * The accessibility statement of the platform, when it is published (the same in the plugin and in the theme Épure).
      *
      * @return string Its address, '' without one.
      */
     public static function statement_url(): string {
-        if (
-            \core_component::get_component_directory('theme_epure') === null
-                || !class_exists(\theme_epure\accessibility_statement::class)
-                || !\theme_epure\accessibility_statement::enabled()
-        ) {
-            return '';
-        }
-        return \theme_epure\accessibility_statement::url()->out(false);
+        return accessibility_statement::enabled() ? accessibility_statement::url()->out(false) : '';
     }
 
     /**
