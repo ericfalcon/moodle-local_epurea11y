@@ -30,6 +30,12 @@ $callbacks = [
         'hook' => \core\hook\after_config::class,
         'callback' => [\local_epurea11y\hook_callbacks::class, 'after_config'],
     ],
+    // The link to the accessibility statement in the footer.
+    [
+        'hook' => \core\hook\output\before_standard_footer_html_generation::class,
+        'callback' => [\local_epurea11y\hook_callbacks::class, 'before_standard_footer_html_generation'],
+    ],
+    // The mention of the statement, the preview of the files, the check of the editors and the guide in the course page.
     [
         'hook' => \core\hook\output\before_footer_html_generation::class,
         'callback' => [\local_epurea11y\hook_callbacks::class, 'before_footer_html_generation'],

@@ -30,6 +30,9 @@ namespace local_epurea11y;
  * - just before the theme is uninstalled (hook_callbacks::after_config), from the theme: Moodle drops its tables then;
  * - when the plugin is uninstalled, the theme still there: from the plugin, before Moodle drops its tables.
  *
+ * The accessibility statements (of the platform and of the IOMAD companies) are kept the same as the settings of the
+ * theme ({@see self::statements()}), at the same moments and after each change made in one or the other.
+ *
  * @package    local_epurea11y
  * @copyright  2026 Eric Falcon
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -201,6 +204,11 @@ class sync {
      * From the theme when its guide was on (its data are the source), else what it has and the plugin not.
      */
     public static function before_theme_uninstall(): void {
+        // The statements, then the next time starts afresh: the settings of the theme are removed with it.
+        if (self::theme_installed()) {
+            self::statements();
+            unset_config('statementsync', 'local_epurea11y');
+        }
         if (!self::theme_tables()) {
             return;
         }
@@ -254,5 +262,112 @@ class sync {
         }
         return $name === 'plugins.php' && $dir === 'admin'
             && optional_param('uninstall', '', PARAM_COMPONENT) === 'theme_epure';
+    }
+
+    /**
+     * Whether the theme Épure is installed (its settings are there).
+     *
+     * @return bool
+     */
+    public static function theme_installed(): bool {
+        return get_config('theme_epure', 'version') !== false;
+    }
+
+    /**
+     * Whether a page is drawn by the theme Épure, which shows there its own statement, mention and preview of the files.
+     *
+     * @param \moodle_page $page Page.
+     * @return bool
+     */
+    public static function epure_page(\moodle_page $page): bool {
+        return $page->theme->name === 'epure';
+    }
+
+    /**
+     * The accessibility statements kept in the settings of the theme: the platform (its settings a11y…) and the IOMAD
+     * companies (a setting companya11y_<id> each, in JSON).
+     *
+     * @return array<int, array<string, string>> By company (0 for the platform), its settings that are not empty.
+     */
+    public static function theme_statements(): array {
+        $names = accessibility_statement::names();
+        $all = [];
+        foreach ((array) get_config('theme_epure') as $name => $value) {
+            if (in_array($name, $names, true)) {
+                $all[0][$name] = trim((string) $value);
+            } else if (preg_match('/^companya11y_(\d+)$/', (string) $name, $match)) {
+                $own = json_decode((string) $value, true);
+                foreach (is_array($own) ? array_intersect_key($own, array_flip($names)) : [] as $key => $text) {
+                    $all[(int) $match[1]][$key] = trim((string) $text);
+                }
+            }
+        }
+        return array_map(fn(array $values) => array_filter($values, fn($value) => $value !== ''), $all);
+    }
+
+    /**
+     * Makes the accessibility statements of the plugin and of the theme Épure the same, setting by setting, from what
+     * each changed since they were last made the same (setting statementsync): a setting changed on one side only is
+     * taken from it; changed on both sides, it is taken from the theme when it is the theme of the site, else from the
+     * plugin. The first time (the plugin installed beside the theme, or the theme installed beside the plugin), a setting
+     * filled on one side only is taken from it. Without the theme, nothing is done, and the next time starts afresh.
+     */
+    public static function statements(): void {
+        global $CFG;
+        if (!self::theme_installed()) {
+            unset_config('statementsync', 'local_epurea11y');
+            return;
+        }
+        $plugin = accessibility_statement::all();
+        $theme = self::theme_statements();
+        $json = get_config('local_epurea11y', 'statementsync');
+        $last = $json === false ? null : (array) json_decode((string) $json, true);
+        $themefirst = ($CFG->theme ?? '') === 'epure';
+        $result = [];
+        foreach (array_unique(array_merge(array_keys($plugin), array_keys($theme), array_keys($last ?? []))) as $companyid) {
+            foreach (accessibility_statement::names() as $name) {
+                $p = $plugin[$companyid][$name] ?? '';
+                $t = $theme[$companyid][$name] ?? '';
+                if ($last === null) {
+                    $value = $p === '' ? $t : ($t === '' || !$themefirst ? $p : $t);
+                } else {
+                    $l = (string) ($last[$companyid][$name] ?? '');
+                    if ($t !== $l && $p === $l) {
+                        $value = $t;
+                    } else if ($p !== $l && $t === $l) {
+                        $value = $p;
+                    } else {
+                        $value = $themefirst ? $t : $p;
+                    }
+                }
+                if ($value !== '') {
+                    $result[$companyid][$name] = $value;
+                }
+            }
+        }
+        // The plugin.
+        foreach (array_unique(array_merge(array_keys($plugin), array_keys($result))) as $companyid) {
+            $values = array_fill_keys(accessibility_statement::names(), '');
+            accessibility_statement::write((int) $companyid, ($result[$companyid] ?? []) + $values);
+        }
+        // The theme.
+        foreach (accessibility_statement::names() as $name) {
+            $value = $result[0][$name] ?? '';
+            if ((string) get_config('theme_epure', $name) !== $value) {
+                set_config($name, $value, 'theme_epure');
+            }
+        }
+        foreach (array_unique(array_merge(array_keys($theme), array_keys($result))) as $companyid) {
+            if (!$companyid) {
+                continue;
+            }
+            $setting = 'companya11y_' . $companyid;
+            if (empty($result[$companyid])) {
+                unset_config($setting, 'theme_epure');
+            } else if (($theme[$companyid] ?? []) != $result[$companyid]) {
+                set_config($setting, json_encode($result[$companyid]), 'theme_epure');
+            }
+        }
+        set_config('statementsync', json_encode((object) $result), 'local_epurea11y');
     }
 }

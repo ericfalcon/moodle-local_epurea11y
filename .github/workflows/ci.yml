@@ -76,7 +76,8 @@ jobs:
           - { branch: MOODLE_405_STABLE, php: '8.3', theme: classic }
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: epure }
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: boost_union }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: moove }
+          # Moove has no version for Moodle 5.3 yet: its main branch is tried, without blocking the merge.
+          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: moove, experimental: true }
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: pimenko }
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: classic }
 

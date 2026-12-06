@@ -24,7 +24,7 @@
 
 /**
  * Takes the confirmations and the scores of the guide of the theme Épure, when it is installed or its tables are there:
- * the teachers find their guide as they left it.
+ * the teachers find their guide as they left it. Its accessibility statements too.
  *
  * @return bool
  */
@@ -32,5 +32,6 @@ function xmldb_local_epurea11y_install() {
     if (\local_epurea11y\sync::theme_tables()) {
         \local_epurea11y\sync::from_theme();
     }
+    \local_epurea11y\sync::statements();
     return true;
 }
