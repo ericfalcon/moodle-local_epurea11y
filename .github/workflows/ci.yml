@@ -111,6 +111,12 @@ jobs:
               branch=$MOODLE_BRANCH
               git ls-remote --exit-code --heads https://github.com/willianmano/moodle-theme_moove "$branch" >/dev/null || branch=main
               moodle-plugin-ci add-plugin --branch "$branch" willianmano/moodle-theme_moove
+              # Moove declares an SCSS of the editor (editor_scss) it does not ship: Moodle warns while it builds it,
+              # and the warning stops the jobs. An empty one, in the copy of the job only.
+              moove=moodle-plugin-ci-plugins/moodle-theme_moove
+              if grep -q "editor_scss" "$moove/config.php" && [ ! -f "$moove/scss/editor.scss" ]; then
+                touch "$moove/scss/editor.scss"
+              fi
               ;;
             pimenko) moodle-plugin-ci add-plugin --branch "$MOODLE_BRANCH" DigiDago/moodle-theme_pimenko ;;
             classic)
