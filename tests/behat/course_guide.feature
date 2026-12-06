@@ -33,7 +33,7 @@ Feature: The guide « Accessibility of the course », whatever the theme
     And I should see "Images without a text alternative: 1."
     And I should see "The name does not say what the activity holds."
     And the page should meet accessibility standards
-    And I set the field "Learners who need more time can get it" to "1"
+    And I confirm the accessibility point "Learners who need more time can get it"
     And I press "Save changes"
     And I should see "The confirmations are saved."
     And I should see "Confirmed by Tom Teacher"
