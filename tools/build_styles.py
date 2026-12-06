@@ -154,6 +154,12 @@ FOOTER = '''
     border-radius: var(--epure-radius, .5rem);
     background-color: var(--epure-surface, #fff);
 }
+
+/* With Boost and the themes made from it, the page scrolls in #page, not in html: the room kept for the bar of saving
+   there too, so that the point focused or scrolled to is never hidden under it (WCAG 2.4.11). */
+#page:has(.epure-a11yguide-save) {
+    scroll-padding-bottom: 5rem;
+}
 '''
 
 with open(OUT, 'w', encoding='utf-8') as f:
