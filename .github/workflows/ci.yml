@@ -60,12 +60,13 @@ jobs:
           - { branch: MOODLE_502_STABLE, php: '8.4', db: mariadb }
           - { branch: MOODLE_502_STABLE, php: '8.4', db: mysqli }
           # With other themes installed: Épure (its data taken, kept the same and given back: tests/sync_test.php,
-          # tests/behat/theme_epure.feature), and Boost Union, Moove and Pimenko as the theme of the site, where the
-          # scenarios of the plugin are run (Behat suite of the theme).
+          # tests/behat/theme_epure.feature), and Boost Union, Moove, Pimenko and Classic as the theme of the site, where
+          # the scenarios of the plugin are run (Behat suite of the theme).
           - { branch: MOODLE_502_STABLE, php: '8.4', theme: epure }
           - { branch: MOODLE_502_STABLE, php: '8.4', theme: boost_union }
           - { branch: MOODLE_502_STABLE, php: '8.4', theme: moove }
           - { branch: MOODLE_502_STABLE, php: '8.4', theme: pimenko }
+          - { branch: MOODLE_502_STABLE, php: '8.4', theme: classic }
 
     continue-on-error: ${{ matrix.experimental || false }}
 
@@ -95,7 +96,8 @@ jobs:
 
       # The theme of the job, from its public repository, its own scenarios left out (they are run in its repository):
       # Épure from its main, Boost Union, Moove and Pimenko from the branch of the version of Moodle (Moove has no branch
-      # for Moodle 5.3 yet: its main is for it).
+      # for Moodle 5.3 yet: its main is for it). Classic is in Moodle up to 5.2; from 5.3, out of it, it is the plugin
+      # of Moodle HQ.
       - name: Add the theme ${{ matrix.theme }}
         if: ${{ matrix.theme }}
         env:
@@ -110,6 +112,12 @@ jobs:
               moodle-plugin-ci add-plugin --branch "$branch" willianmano/moodle-theme_moove
               ;;
             pimenko) moodle-plugin-ci add-plugin --branch "$MOODLE_BRANCH" DigiDago/moodle-theme_pimenko ;;
+            classic)
+              core=https://raw.githubusercontent.com/moodle/moodle/$MOODLE_BRANCH
+              if ! curl -sfI "$core/theme/classic/version.php" >/dev/null && ! curl -sfI "$core/public/theme/classic/version.php" >/dev/null; then
+                moodle-plugin-ci add-plugin --branch main moodlehq/moodle-theme_classic
+              fi
+              ;;
           esac
           find moodle-plugin-ci-plugins -path '*/tests/behat/*.feature' -delete
 
