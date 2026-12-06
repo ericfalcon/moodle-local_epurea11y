@@ -28,5 +28,5 @@ $plugin->component = 'local_epurea11y';
 $plugin->version   = 2026120600;
 $plugin->release   = '1.0.0';
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->requires  = 2024100700; // Moodle 4.5.
-$plugin->supported = [405, 503];
+$plugin->requires  = 2026100500; // Moodle 5.3.
+$plugin->supported = [503, 503];
