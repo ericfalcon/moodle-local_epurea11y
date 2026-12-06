@@ -55,6 +55,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Boost, the theme of Moodle, is the theme of the site of the jobs without a theme.
           # Moodle 5.0, the oldest and newest PHP, PostgreSQL and MariaDB.
           - { branch: MOODLE_500_STABLE, php: '8.2' }
           - { branch: MOODLE_500_STABLE, php: '8.4', db: mariadb }
@@ -70,7 +71,7 @@ jobs:
 
     continue-on-error: ${{ matrix.experimental || false }}
 
-    name: ${{ matrix.branch }} — PHP ${{ matrix.php }} — ${{ matrix.db || 'pgsql' }}${{ matrix.theme && format(' — theme {0}', matrix.theme) || '' }}
+    name: ${{ matrix.branch }} — PHP ${{ matrix.php }} — ${{ matrix.db || 'pgsql' }}${{ format(' — theme {0}', matrix.theme || 'boost') }}
 
     steps:
       - name: Check out repository code
