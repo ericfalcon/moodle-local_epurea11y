@@ -3,7 +3,7 @@ name: Moodle plugin CI
 # The documentation (Markdown) does not run the tests: a change made only of it is published without them.
 on:
   push:
-    branches: [main]
+    branches: [MOODLE_500_STABLE]
     paths-ignore: ['**.md']
   pull_request:
     paths-ignore: ['**.md']
@@ -45,20 +45,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Every supported version of Moodle (4.5 to 5.3), on PostgreSQL and MariaDB, the oldest and newest PHP.
-          - { branch: MOODLE_405_STABLE, php: '8.1' }
-          - { branch: MOODLE_405_STABLE, php: '8.3', db: mariadb }
-          - { branch: MOODLE_500_STABLE, php: '8.3' }
-          - { branch: MOODLE_501_STABLE, php: '8.3', db: mariadb }
-          - { branch: MOODLE_502_STABLE, php: '8.3' }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17' }
-          - { branch: MOODLE_503_STABLE, php: '8.4', db: mariadb }
-          # With the theme Épure installed beside the plugin: the confirmations and the scores taken from the theme, kept
-          # the same, and given back (tests/sync_test.php, tests/behat/theme_epure.feature).
-          - { branch: MOODLE_405_STABLE, php: '8.3', epure: true }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', epure: true }
-          # The development version of Moodle: it tells early what changes, without blocking a merge.
-          - { branch: main, php: '8.4', pg: '17', experimental: true }
+          # Moodle 5.0, the oldest and newest PHP, PostgreSQL and MariaDB, and with the theme Épure.
+          - { branch: MOODLE_500_STABLE, php: '8.2' }
+          - { branch: MOODLE_500_STABLE, php: '8.4', db: mariadb }
+          - { branch: MOODLE_500_STABLE, php: '8.3', epure: true }
 
     continue-on-error: ${{ matrix.experimental || false }}
 
