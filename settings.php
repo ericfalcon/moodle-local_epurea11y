@@ -74,18 +74,27 @@ if ($hassiteconfig) {
                     'label' => get_string('coverage', 'local_epurea11y')],
                 ['url' => (new moodle_url('/local/epurea11y/checklist.php'))->out(false),
                     'label' => get_string('checklist', 'local_epurea11y')],
+                ['url' => (new moodle_url('/local/epurea11y/theme_colours.php'))->out(false),
+                    'label' => get_string('themecolours', 'local_epurea11y')],
             ]])
         ));
     }
     $ADMIN->add('localplugins', $settings);
-}
 
-// The accessibility statement, filled step by step: a page of its own, for the administrators.
-$ADMIN->add('localplugins', new admin_externalpage(
-    'local_epurea11y_a11ystatement',
-    new lang_string('a11ywizard', 'local_epurea11y'),
-    new moodle_url('/local/epurea11y/statement_edit.php')
-));
+    // The accessibility statement, filled step by step: a page of its own, for the administrators.
+    $ADMIN->add('localplugins', new admin_externalpage(
+        'local_epurea11y_a11ystatement',
+        new lang_string('a11ywizard', 'local_epurea11y'),
+        new moodle_url('/local/epurea11y/statement_edit.php')
+    ));
+
+    // The colours of the themes and their contrast, beside the themes.
+    $ADMIN->add('themes', new admin_externalpage(
+        'local_epurea11y_themecolours',
+        new lang_string('themecolours', 'local_epurea11y'),
+        new moodle_url('/local/epurea11y/theme_colours.php')
+    ));
+}
 
 // The scores of the courses, in the reports, for the managers.
 $ADMIN->add('reports', new admin_externalpage(

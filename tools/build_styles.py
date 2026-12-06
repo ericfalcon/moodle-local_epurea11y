@@ -171,6 +171,29 @@ FOOTER = '''
     scroll-padding-bottom: 5rem;
 }
 
+/* The colours of the theme: each swatch beside its value, the sample of its text on its background. */
+.epure-themecolours-swatch {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    vertical-align: middle;
+    border: 1px solid #6a737b;
+    border-radius: .25rem;
+}
+
+.epure-themecolours-sample {
+    display: inline-block;
+    padding: 0 .4rem;
+    margin-right: .25rem;
+    font-weight: 700;
+    border: 1px solid #6a737b;
+    border-radius: .25rem;
+}
+
+.epure-themecolours-live:not(:empty) {
+    margin-top: .25rem;
+}
+
 /* The links of the plugin underlined, whatever the theme: some themes (Moove) take the underline away, and a link told
    from its text by its colour only is missed by those who do not see the colours (WCAG 1.4.1). */
 :where([class^="epure-"], [class*=" epure-"]) a:not(.btn):not(.nav-link):not(.dropdown-item) {

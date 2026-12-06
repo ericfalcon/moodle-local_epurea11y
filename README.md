@@ -20,6 +20,12 @@ local plugin: it works with any theme (Boost, Classic, a theme of your own…).
 - **Preview of the files**: the files of the resources of a course open in a window on the page of the course, with the
   previous and next files; the text of a Word, OpenDocument, PDF or spreadsheet document is shown beside it (text
   version), read on the server. Can be turned off (setting « Preview of the files »).
+- **Colours of the theme**: the colours chosen in the settings of the theme of the site (or of any theme installed), and
+  in the SCSS written in them, with their contrast (Site administration > Appearance > Themes > Colours of the theme).
+  Under 4.5:1 (WCAG 1.4.3), the closest colour of the same hue that reaches it is suggested, to copy. On the settings
+  page of a theme, the contrast of each colour is told as it is chosen, with a button to use the suggestion; nothing is
+  changed until the settings are saved. What a colour is used for is guessed from its name: text (on the background of
+  the same name, else on white), background (under a white or a dark text), or brand (links and buttons, on white).
 
 ## Requirements
 
