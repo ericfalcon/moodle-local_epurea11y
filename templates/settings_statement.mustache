@@ -1,0 +1,27 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_epurea11y/settings_statement
+
+    The accessibility statement in the settings of the plugin: where it is published, its model, and the button to fill
+    it in.
+
+    Example context (json):
+    {"description": "Published at <a href=\"#\">#</a>.", "modelnote": "Model of France.", "wizardurl": "#"}
+}}
+{{{description}}} {{{modelnote}}}
+<a class="btn btn-secondary" href="{{wizardurl}}">{{#str}}a11ywizard, local_epurea11y{{/str}}</a>

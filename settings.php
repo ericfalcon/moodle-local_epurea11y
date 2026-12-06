@@ -33,7 +33,9 @@ if ($hassiteconfig) {
             $settings->add(new admin_setting_heading(
                 'local_epurea11y/themeguide',
                 '',
-                html_writer::div(get_string('themeguide', 'local_epurea11y'), 'alert alert-info')
+                $OUTPUT->render_from_template('local_epurea11y/settings_notice', [
+                    'text' => get_string('themeguide', 'local_epurea11y'),
+                ])
             ));
         }
         $settings->add(new admin_setting_configcheckbox(
@@ -48,26 +50,31 @@ if ($hassiteconfig) {
             new lang_string('filepreview_desc', 'local_epurea11y'),
             1
         ));
-        $statementurl = \local_epurea11y\accessibility_statement::url(0)->out();
+        $statementurl = \local_epurea11y\accessibility_statement::url(0)->out(false);
         $settings->add(new admin_setting_heading(
             'local_epurea11y/statement',
             new lang_string('statementsettings', 'local_epurea11y'),
-            get_string('statementsettings_desc', 'local_epurea11y', html_writer::link($statementurl, $statementurl))
-                . ' ' . \local_epurea11y\accessibility_statement::model_note()
-                . ' ' . html_writer::link(
-                    \local_epurea11y\accessibility_statement::edit_url(),
-                    get_string('a11ywizard', 'local_epurea11y'),
-                    ['class' => 'btn btn-secondary']
-                )
+            $OUTPUT->render_from_template('local_epurea11y/settings_statement', [
+                'description' => get_string(
+                    'statementsettings_desc',
+                    'local_epurea11y',
+                    $OUTPUT->render_from_template('local_epurea11y/link', ['url' => $statementurl, 'label' => $statementurl])
+                ),
+                'modelnote' => \local_epurea11y\accessibility_statement::model_note(),
+                'wizardurl' => \local_epurea11y\accessibility_statement::edit_url()->out(false),
+            ])
         ));
         $settings->add(new admin_setting_heading(
             'local_epurea11y/pages',
             new lang_string('a11yreports', 'local_epurea11y'),
-            html_writer::alist([
-                html_writer::link(new moodle_url('/local/epurea11y/scores.php'), get_string('a11yscores', 'local_epurea11y')),
-                html_writer::link(\local_epurea11y\accessibility_coverage::url(), get_string('coverage', 'local_epurea11y')),
-                html_writer::link(new moodle_url('/local/epurea11y/checklist.php'), get_string('checklist', 'local_epurea11y')),
-            ])
+            $OUTPUT->render_from_template('local_epurea11y/settings_links', ['links' => [
+                ['url' => (new moodle_url('/local/epurea11y/scores.php'))->out(false),
+                    'label' => get_string('a11yscores', 'local_epurea11y')],
+                ['url' => \local_epurea11y\accessibility_coverage::url()->out(false),
+                    'label' => get_string('coverage', 'local_epurea11y')],
+                ['url' => (new moodle_url('/local/epurea11y/checklist.php'))->out(false),
+                    'label' => get_string('checklist', 'local_epurea11y')],
+            ]])
         ));
     }
     $ADMIN->add('localplugins', $settings);

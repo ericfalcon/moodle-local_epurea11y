@@ -170,6 +170,12 @@ FOOTER = '''
 #page:has(.epure-a11yguide-save) {
     scroll-padding-bottom: 5rem;
 }
+
+/* The links of the plugin underlined, whatever the theme: some themes (Moove) take the underline away, and a link told
+   from its text by its colour only is missed by those who do not see the colours (WCAG 1.4.1). */
+:where([class^="epure-"], [class*=" epure-"]) a:not(.btn):not(.nav-link):not(.dropdown-item) {
+    text-decoration: underline;
+}
 '''
 
 with open(OUT, 'w', encoding='utf-8') as f:

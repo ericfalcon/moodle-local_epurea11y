@@ -107,9 +107,7 @@
     {{/published}}
 </article>
 {{#js}}
-    document.querySelectorAll('[data-action="epure-a11y-print"]').forEach(function(button) {
-        button.addEventListener('click', function() {
-            window.print();
-        });
+    require(['local_epurea11y/print'], function(print) {
+        print.init('epure-a11y-print');
     });
 {{/js}}
