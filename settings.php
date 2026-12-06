@@ -42,6 +42,24 @@ if ($hassiteconfig) {
             get_string('enabled_desc', 'local_epurea11y') . ' ' . \local_epurea11y\content_sources::report(),
             1
         ));
+        $settings->add(new admin_setting_configcheckbox(
+            'local_epurea11y/filepreview',
+            new lang_string('filepreview', 'local_epurea11y'),
+            new lang_string('filepreview_desc', 'local_epurea11y'),
+            1
+        ));
+        $statementurl = \local_epurea11y\accessibility_statement::url(0)->out();
+        $settings->add(new admin_setting_heading(
+            'local_epurea11y/statement',
+            new lang_string('statementsettings', 'local_epurea11y'),
+            get_string('statementsettings_desc', 'local_epurea11y', html_writer::link($statementurl, $statementurl))
+                . ' ' . \local_epurea11y\accessibility_statement::model_note()
+                . ' ' . html_writer::link(
+                    \local_epurea11y\accessibility_statement::edit_url(),
+                    get_string('a11ywizard', 'local_epurea11y'),
+                    ['class' => 'btn btn-secondary']
+                )
+        ));
         $settings->add(new admin_setting_heading(
             'local_epurea11y/pages',
             new lang_string('a11yreports', 'local_epurea11y'),
@@ -54,6 +72,13 @@ if ($hassiteconfig) {
     }
     $ADMIN->add('localplugins', $settings);
 }
+
+// The accessibility statement, filled step by step: a page of its own, for the administrators.
+$ADMIN->add('localplugins', new admin_externalpage(
+    'local_epurea11y_a11ystatement',
+    new lang_string('a11ywizard', 'local_epurea11y'),
+    new moodle_url('/local/epurea11y/statement_edit.php')
+));
 
 // The scores of the courses, in the reports, for the managers.
 $ADMIN->add('reports', new admin_externalpage(

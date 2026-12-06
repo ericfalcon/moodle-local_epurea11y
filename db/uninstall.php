@@ -24,11 +24,13 @@
 
 /**
  * Gives the confirmations and the scores of the guide to the theme Épure, when it is installed, before Moodle drops the
- * tables of the plugin: its own guide goes on with them. Its guide was the source: they are already the same.
+ * tables of the plugin: its own guide goes on with them. Its guide was the source: they are already the same. The
+ * accessibility statements too, made the same once more.
  *
  * @return bool
  */
 function xmldb_local_epurea11y_uninstall() {
+    \local_epurea11y\sync::statements();
     if (\local_epurea11y\sync::theme_tables() && !\local_epurea11y\sync::theme_source()) {
         \local_epurea11y\sync::to_theme();
     }

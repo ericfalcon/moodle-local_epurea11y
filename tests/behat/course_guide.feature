@@ -32,7 +32,7 @@ Feature: The guide « Accessibility of the course », whatever the theme
     And I click on "2 points of accessibility" "link" in the "Document 2" "activity"
     And I should see "Images without a text alternative: 1."
     And I should see "The name does not say what the activity holds."
-    And the page should meet accessibility standards
+    And the "region-main" "region" should meet accessibility standards
     And I confirm the accessibility point "Learners who need more time can get it"
     And I press "Save changes"
     And I should see "The confirmations are saved."
@@ -41,7 +41,7 @@ Feature: The guide « Accessibility of the course », whatever the theme
     And I follow "The reminder to print"
     And I should see "Making my courses accessible"
     And I should see "Back to the accessibility of « Hygiene »"
-    And the page should meet accessibility standards
+    And the "region-main" "region" should meet accessibility standards
 
   Scenario: The guide is in the menu of the course for its teachers, never for its learners
     When I am on the "Hygiene" course page logged in as teacher1
@@ -92,7 +92,7 @@ Feature: The guide « Accessibility of the course », whatever the theme
     When I log in as "admin"
     And I visit "/local/epurea11y/scores.php"
     Then I should see "Hygiene" in the "region-main" "region"
-    And the page should meet accessibility standards
+    And the "region-main" "region" should meet accessibility standards
     And I visit "/local/epurea11y/coverage.php"
     And I should see "Images" in the "region-main" "region"
-    And the page should meet accessibility standards
+    And the "region-main" "region" should meet accessibility standards

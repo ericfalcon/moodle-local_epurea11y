@@ -92,11 +92,23 @@ class observer {
      * The guide of the theme Épure turned on or off (for the site or for an IOMAD company): the confirmations and the
      * scores of the guide used until then copied to the other, before it is used.
      *
+     * A setting of the accessibility statement changed in the theme: the plugin gets it ({@see sync::statements()}).
+     *
      * @param \core\event\config_log_created $event Event.
      */
     public static function config_changed(\core\event\config_log_created $event): void {
         $other = $event->other;
         $name = (string) ($other['name'] ?? '');
+        // A setting of the accessibility statement, in the theme or in the plugin: the other one gets it.
+        $statement = in_array($name, \local_epurea11y\accessibility_statement::names(), true)
+            || str_starts_with($name, 'companya11y_');
+        if (
+            $statement && in_array($other['plugin'] ?? '', ['theme_epure', 'local_epurea11y'], true)
+                && get_config('local_epurea11y', 'version') !== false
+        ) {
+            sync::statements();
+            return;
+        }
         if (
             ($other['plugin'] ?? '') !== 'theme_epure'
                 || ($name !== 'courseaccessibility' && !str_starts_with($name, 'companystyle_'))
