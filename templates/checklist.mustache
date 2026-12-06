@@ -57,9 +57,7 @@
     <p class="epure-checklist-legend"><span aria-hidden="true">★ </span>{{#str}}checklist_auto, local_epurea11y{{/str}}</p>
 </div>
 {{#js}}
-    document.querySelectorAll('[data-action="epure-checklist-print"]').forEach(function(button) {
-        button.addEventListener('click', function() {
-            window.print();
-        });
+    require(['local_epurea11y/print'], function(print) {
+        print.init('epure-checklist-print');
     });
 {{/js}}
