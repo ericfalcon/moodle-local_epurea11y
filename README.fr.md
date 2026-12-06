@@ -81,7 +81,8 @@ Contents et Pull requests en lecture et écriture).
 
 Le workflow « Moodle plugin CI » vérifie le code (phpcs, phpdoc, mustache, grunt) et lance PHPUnit et Behat sur chaque
 version de Moodle supportée, avec PostgreSQL, MariaDB et MySQL, avec le thème Épure installé à côté, et avec Boost
-Union, Moove et Pimenko comme thème du site.
+Union, Moove, Pimenko et Classic comme thème du site (Classic de Moodle jusqu'à 5.2, son plugin de
+Moodle HQ pour 5.3).
 
 ## Licence
 
