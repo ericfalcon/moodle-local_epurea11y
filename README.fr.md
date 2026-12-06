@@ -15,6 +15,13 @@ il fonctionne avec n'importe quel thème (Boost, Classic, un thème maison…).
   (image sans alternative, texte peu contrasté, lien vague, PDF non balisé, paquet SCORM…), avec leur correction.
 - **Scores et couverture** : le score d'accessibilité de chaque cours et son historique (Administration du site >
   Rapports), la couverture du RGAA, de l'EN 301 549 et des WCAG, et la liste de contrôle d'un cours.
+- **Déclaration d'accessibilité** : remplie étape par étape (Administration du site > Plugins > Plugins locaux >
+  Déclaration d'accessibilité), à partir d'un modèle, publiée à `/local/epurea11y/statement.php`, avec sa mention
+  (« Accessibilité : partiellement conforme ») et un lien en pied de chaque page. Avec IOMAD, une déclaration par
+  entreprise.
+- **Aperçu des fichiers** : les fichiers des ressources d'un cours s'ouvrent dans une fenêtre sur la page du cours, avec
+  les fichiers précédent et suivant ; le texte d'un document Word, OpenDocument, PDF ou tableur est affiché à côté
+  (version texte), lu sur le serveur. Désactivable (réglage « Aperçu des fichiers »).
 
 ## Versions de Moodle
 
@@ -56,6 +63,15 @@ de l'une à l'autre :
   tables du plugin.
 - Passer du guide du thème à celui du plugin (ou l'inverse) en changeant le réglage du thème fusionne d'abord ce qui a
   été fait de chaque côté.
+
+La déclaration d'accessibilité suit les mêmes règles : le plugin la garde dans sa propre table
+(`local_epurea11y_statement`), recopiée dans les deux sens avec les réglages du thème, champ par champ (ce qui n'a
+changé que d'un côté est repris ; un champ changé des deux côtés garde la valeur de celui qui affiche la déclaration :
+le thème quand Épure est le thème du site), à l'installation et à la désinstallation de l'un ou de l'autre, à chaque
+modification, et toutes les heures.
+
+Un seul des deux affiche la déclaration, sa mention et l'aperçu : sur une page dessinée par Épure, le thème ; avec tout
+autre thème, le plugin. Jamais les deux.
 
 Les points confirmés sont sauvegardés et restaurés avec le cours. Les scores ne le sont pas : ils sont recalculés à
 partir du contenu du cours restauré.

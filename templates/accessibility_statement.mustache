@@ -1,0 +1,115 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_epurea11y/accessibility_statement
+
+    Accessibility statement, on the model of the country of the site (France: RGAA; European Union: EN 301 549;
+    elsewhere: WCAG 2.1 AA): compliance status, test results, content that is not accessible, how the statement was
+    made, feedback and remedies.
+
+    Example context (json):
+    {
+        "published": true, "entity": "Clinique des Tilleuls", "site": "Campus", "siteurl": "#",
+        "status": "partially compliant", "statusphrase": "is partially compliant",
+        "hasaudit": true, "rate": "75 %", "auditor": "Example", "auditdate": "October 2026",
+        "statementdate": "4 October 2026", "intro": "Clinique des Tilleuls is committed to making its online services accessible.",
+        "ratetext": "The audit shows that 75 % of the criteria are met.", "france": true, "remedies": "If you reported a defect…", "noncompliant": "<p>Some PDF documents</p>",
+        "derogations": "", "disproportionate": "", "contact": "support@example.com",
+        "measures": ["Every function can be used with the keyboard."], "editurl": "", "coverageurl": "#", "companyedit": null
+    }
+}}
+<article class="epure-a11y-statement">
+    <div class="epure-a11y-statement-head">
+        <h2>{{#str}}a11ystatement, local_epurea11y{{/str}}</h2>
+        <div class="epure-a11y-statement-actions d-print-none">
+            {{#editurl}}<a class="btn btn-secondary" href="{{editurl}}">{{#str}}a11ywizard_edit, local_epurea11y{{/str}}</a>{{/editurl}}
+            {{#published}}
+                <button type="button" class="btn btn-secondary" data-action="epure-a11y-print">
+                    <i class="fa fa-print" aria-hidden="true"></i> {{#str}}a11ystatement_print, local_epurea11y{{/str}}
+                </button>
+            {{/published}}
+        </div>
+    </div>
+    {{#companyedit}}
+        <p class="d-print-none">{{text}} <a href="{{url}}">{{#str}}companya11ystatement_edit, local_epurea11y{{/str}}</a></p>
+    {{/companyedit}}
+    {{^published}}
+        <p>{{#str}}a11ystatement_unpublished, local_epurea11y{{/str}}</p>
+    {{/published}}
+    {{#published}}
+        <p>{{intro}}</p>
+        <p>{{#str}}a11ystatement_scope, local_epurea11y{{/str}} <a href="{{siteurl}}">{{site}}</a>.</p>
+
+        <h3>{{#str}}a11ystatement_compliance, local_epurea11y{{/str}}</h3>
+        <p>{{site}} {{statusphrase}}.</p>
+        {{^hasaudit}}<p>{{#str}}a11ystatement_noaudit, local_epurea11y{{/str}}</p>{{/hasaudit}}
+
+        {{#hasaudit}}
+            <h3>{{#str}}a11ystatement_results, local_epurea11y{{/str}}</h3>
+            <p>{{ratetext}}</p>
+            {{#auditor}}<p>{{#str}}a11ystatement_auditor, local_epurea11y, {{auditor}}{{/str}}{{#auditdate}} ({{auditdate}}){{/auditdate}}</p>{{/auditor}}
+        {{/hasaudit}}
+
+        <h3>{{#str}}a11ystatement_measures, local_epurea11y{{/str}}</h3>
+        <p>{{#str}}a11ystatement_measures_intro, local_epurea11y{{/str}}</p>
+        <ul>
+            {{#measures}}<li>{{.}}</li>{{/measures}}
+        </ul>
+        <p><a href="{{coverageurl}}">{{#str}}coverage_link, local_epurea11y{{/str}}</a></p>
+
+        {{#noncompliant}}
+            <h3>{{#str}}a11ystatement_inaccessible, local_epurea11y{{/str}}</h3>
+            <h4>{{#str}}a11ystatement_noncompliant, local_epurea11y{{/str}}</h4>
+            {{{noncompliant}}}
+        {{/noncompliant}}
+        {{#derogations}}
+            <h4>{{#str}}a11ystatement_derogations, local_epurea11y{{/str}}</h4>
+            {{{derogations}}}
+        {{/derogations}}
+        {{#disproportionate}}
+            <h4>{{#str}}a11ystatement_disproportionate, local_epurea11y{{/str}}</h4>
+            {{{disproportionate}}}
+        {{/disproportionate}}
+
+        <h3>{{#str}}a11ystatement_made, local_epurea11y{{/str}}</h3>
+        {{#statementdate}}<p>{{#str}}a11ystatement_date, local_epurea11y, {{statementdate}}{{/str}}</p>{{/statementdate}}
+        <p>{{#str}}a11ystatement_technologies, local_epurea11y{{/str}}</p>
+
+        <h3>{{#str}}a11ystatement_feedback, local_epurea11y{{/str}}</h3>
+        <p>{{#str}}a11ystatement_feedback_text, local_epurea11y{{/str}}</p>
+        <div class="epure-a11y-statement-contact">{{{contact}}}</div>
+
+        {{#remedies}}
+            <h3>{{#str}}a11ystatement_remedies, local_epurea11y{{/str}}</h3>
+            <p>{{remedies}}</p>
+            {{#france}}
+                <ul>
+                    <li><a href="https://formulaire.defenseurdesdroits.fr/">{{#str}}a11ystatement_remedy_form, local_epurea11y{{/str}}</a></li>
+                    <li><a href="https://www.defenseurdesdroits.fr/saisir/delegues">{{#str}}a11ystatement_remedy_delegate, local_epurea11y{{/str}}</a></li>
+                    <li>{{#str}}a11ystatement_remedy_mail, local_epurea11y{{/str}}</li>
+                </ul>
+            {{/france}}
+        {{/remedies}}
+    {{/published}}
+</article>
+{{#js}}
+    document.querySelectorAll('[data-action="epure-a11y-print"]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            window.print();
+        });
+    });
+{{/js}}

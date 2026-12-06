@@ -44,5 +44,19 @@
         <INDEX NAME="weekstart" UNIQUE="false" FIELDS="weekstart"/>
       </INDEXES>
     </TABLE>
+    <TABLE NAME="local_epurea11y_statement" COMMENT="Accessibility statements: the one of the platform and those of the IOMAD companies, a row per setting filled; the same as the settings of the theme Épure, kept in step with them">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="companyid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="IOMAD company whose own statement it is, 0 for the platform"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="Setting of the statement (a11ystatus, a11yentity…)"/>
+        <FIELD NAME="value" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Its value"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="companyname" UNIQUE="true" FIELDS="companyid, name"/>
+      </INDEXES>
+    </TABLE>
   </TABLES>
 </XMLDB>

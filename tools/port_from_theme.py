@@ -12,6 +12,7 @@ Exit status: 0 nothing to carry, 1 changes carried, 2 changes carried with confl
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -32,14 +33,25 @@ FILES = {
     'templates/checklist.mustache': 'templates/checklist.mustache',
     'templates/coverage.mustache': 'templates/coverage.mustache',
     'data/rgaa.json': 'data/rgaa.json',
+    # The accessibility statement and the preview of the files.
+    'accessibility.php': 'statement.php',
+    'a11ystatement.php': 'statement_edit.php',
+    'classes/form/a11y_statement_form.php': 'classes/form/a11y_statement_form.php',
+    'classes/external/document_text.php': 'classes/external/document_text.php',
+    'classes/external/view_resource.php': 'classes/external/view_resource.php',
+    'amd/src/file_preview.js': 'amd/src/file_preview.js',
+    'amd/src/resource_text.js': 'amd/src/resource_text.js',
 }
+for name in ('accessibility_statement', 'a11y_mention', 'file_preview', 'resource_text', 'document_text'):
+    FILES['templates/%s.mustache' % name] = 'templates/%s.mustache' % name
 for name in ('course_accessibility', 'content_alt', 'content_fix', 'content_colours', 'content_language',
              'content_sources', 'document_check', 'document_style', 'scorm_check', 'accessibility_scores',
              'accessibility_coverage', 'accessibility_grid', 'task/compute_accessibility_scores',
-             'task/refresh_accessibility_score'):
+             'task/refresh_accessibility_score', 'accessibility_statement', 'iomad', 'file_preview', 'document_text'):
     FILES['classes/%s.php' % name] = 'classes/%s.php' % name
 for name in ('accessibility_coverage', 'accessibility_grid', 'accessibility_scores', 'content_alt', 'content_fix',
-             'content_sources', 'course_accessibility', 'document_check', 'scorm_check'):
+             'content_sources', 'course_accessibility', 'document_check', 'scorm_check', 'accessibility_statement',
+             'file_preview', 'document_text'):
     FILES['tests/%s_test.php' % name] = 'tests/%s_test.php' % name
 
 # Other files of the theme that touch the guide: a change in them is listed in the report, to look at by hand.
@@ -47,10 +59,20 @@ WATCH = ['lib.php', 'settings.php', 'classes/observer.php', 'classes/hook_callba
          'classes/output/core_renderer.php', 'classes/course_page.php', 'templates/edit_bar.mustache',
          'templates/management.mustache', 'db/access.php', 'db/caches.php', 'db/events.php', 'db/tasks.php',
          'db/install.xml', 'backup/moodle2/backup_theme_epure_plugin.class.php',
-         'backup/moodle2/restore_theme_epure_plugin.class.php', 'classes/palette.php', 'classes/custom_header.php']
+         'backup/moodle2/restore_theme_epure_plugin.class.php', 'classes/palette.php', 'classes/custom_header.php',
+         'db/services.php', 'thirdpartylibs.xml', 'templates/footer.mustache', 'layout/drawers.php']
+
+# The libraries of the theme the plugin carries too: copied whole when they change (thirdpartylibs.xml is watched).
+THIRDPARTY = ['thirdparty/pdfparser']
 
 # The strings of the guide: these prefixes, and the strings the plugin already has.
-PREFIXES = ('courseaccessibility', 'contentcheck_', 'coverage', 'checklist', 'a11yscores', 'a11yhealth')
+PREFIXES = ('courseaccessibility', 'contentcheck_', 'coverage', 'checklist', 'a11yscores', 'a11yhealth',
+            'a11ystatement', 'a11ymention', 'a11ywizard', 'a11ymodel', 'a11ystatus', 'a11yentity', 'a11yrate',
+            'a11yauditor', 'a11yauditdate', 'a11ynoncompliant', 'a11yderogations', 'a11ydisproportionate',
+            'a11ycontact', 'preview_', 'resourcetext', 'cachedef_documenttext')
+# The strings of the theme not taken: the measures of the statement are those of the theme; the plugin has its own
+# (statementmeasure_01 to 07).
+EXCLUDED = ('a11ystatement_measure_',)
 
 RENAMES = [
     ('theme_epure_a11ycheck', 'local_epurea11y_check'),
@@ -59,6 +81,8 @@ RENAMES = [
     ('theme/epure:confirmaccessibility', 'local/epurea11y:confirm'),
     ('/theme/epure/courseaccessibility.php', '/local/epurea11y/index.php'),
     ('/theme/epure/a11yscores_download.php', '/local/epurea11y/scores_download.php'),
+    ('/theme/epure/accessibility.php', '/local/epurea11y/statement.php'),
+    ('/theme/epure/a11ystatement.php', '/local/epurea11y/statement_edit.php'),
     ('/theme/epure/', '/local/epurea11y/'),
     ('theme_epure', 'local_epurea11y'),
     ("set_secondary_active_tab('epureaccessibility')", "set_secondary_active_tab('localepurea11y')"),
@@ -105,7 +129,7 @@ def port_strings(old, new, report):
         before = {k: transform(v) for k, v in strings(at(old, 'lang/%s/theme_epure.php' % lang)).items()}
         after = {k: transform(v) for k, v in strings(at(new, 'lang/%s/theme_epure.php' % lang)).items()}
         for key in sorted(set(before) | set(after)):
-            ours = key in mine or key.startswith(PREFIXES)
+            ours = (key in mine or key.startswith(PREFIXES)) and not key.startswith(EXCLUDED)
             if not ours or before.get(key) == after.get(key):
                 continue
             if key in mine and before.get(key) is not None and mine[key] != before[key]:
@@ -162,6 +186,15 @@ def main():
             report.append('- `%s` updated' % plugin_path)
     if port_strings(old, new, report):
         pass
+    for library in THIRDPARTY:
+        if git('diff', '--name-only', old, new, '--', library).split():
+            target = os.path.join(PLUGIN, library)
+            shutil.rmtree(target, ignore_errors=True)
+            os.makedirs(target)
+            archive = subprocess.run(['git', '-C', THEME, 'archive', new, library], capture_output=True, check=True)
+            subprocess.run(['tar', '-x', '--strip-components=%d' % library.count('/'), '-C',
+                            os.path.dirname(target)], input=archive.stdout, check=True)
+            report.append('- `%s` copied again from the theme: look at its version in `thirdpartylibs.xml`' % library)
     changed_scss = git('diff', '--name-only', old, new, '--', 'scss').split()
     if changed_scss:
         subprocess.run([sys.executable, os.path.join(PLUGIN, 'tools', 'build_styles.py'), THEME,

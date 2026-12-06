@@ -21,6 +21,7 @@ FALLBACKS = {
     'accent': 'var(--bs-primary, var(--primary, #0f6cbf))', 'focus': 'var(--bs-primary, var(--primary, #0f6cbf))',
     'radius': '.5rem', 'radius-lg': '.75rem', 'radius-pill': '999px', 'radius-sm': '.25rem',
     'state-done': '#1e7a3c', 'state-done-soft': '#e6f4ea', 'state-late': '#b3261e', 'state-late-soft': '#fdecea',
+    'brand-soft': '#e7f0fa', 'motion': '.2s', 'ease': 'ease',
     'state-soon': '#8a4b00', 'state-soon-soft': '#fff4e0', 'state-ink': '#1d2125', 'state-bg': '#f5f6f8',
 }
 
@@ -42,7 +43,8 @@ def block(text, start_pattern):
 
 
 def source():
-    """The SCSS of the guide: its own file, the check of the editors, and the scores of the management dashboard."""
+    """The SCSS of the guide: its own file, the check of the editors, the scores of the management dashboard, the
+    accessibility statement and the preview of the files."""
     parts = [open(SCSS + '_a11yguide.scss', encoding='utf-8').read()]
     parts.append(block(open(SCSS + '_forms.scss', encoding='utf-8').read(), r'^\.epure-contentcheck-field\s*\{'))
     management = open(SCSS + '_management.scss', encoding='utf-8').read()
@@ -51,6 +53,13 @@ def source():
         parts.append(block(management, r'^\.' + selector + r'\s*\{').replace('epure-management-', 'epure-a11yscores-'))
     for match in re.finditer(r'^\.epure-a11yscores-[a-z-]+\s*\{', management, re.M):
         parts.append(block(management, '^' + re.escape(match.group(0))))
+    # The accessibility statement, its mention and its form step by step; the preview of the files.
+    footer = open(SCSS + '_footer.scss', encoding='utf-8').read()
+    for selector in ('epure-a11y-mention', 'epure-a11y-statement', 'epure-a11y-statement-contact',
+                     'epure-a11y-statement-head', 'epure-a11y-statement-actions', 'epure-a11ywizard-steps',
+                     'epure-a11ywizard-intro', 'epure-a11ywizard-view'):
+        parts.append(block(footer, r'^\.' + selector + r'\s*\{'))
+    parts.append(open(SCSS + '_preview.scss', encoding='utf-8').read())
     parts.append('''@media (forced-colors: active) {
     .epure-a11yscores-bar { border: 1px solid currentColor; }
     .epure-a11yscores-fill, .epure-a11yscores-weekbar span {
@@ -135,7 +144,8 @@ def fallbacks(css):
 
 HEADER = '''/**
  * Styles of local_epurea11y: the guide « Accessibility of the course », its line and its points in edit mode, the check
- * of the editors, the reminder, the page « What is covered » and the scores of the courses. Each state says itself in
+ * of the editors, the reminder, the page « What is covered », the scores of the courses, the accessibility statement and
+ * the preview of the files. Each state says itself in
  * words: the colours only repeat it.
  *
  * Built by tools/build_styles.py from the SCSS of the theme Épure: do not change by hand, but the end of the file.

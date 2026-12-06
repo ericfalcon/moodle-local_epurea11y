@@ -212,7 +212,9 @@ class document_check {
      * @return \DOMXPath|null
      */
     protected static function xpath(string $xml): ?\DOMXPath {
-        if ($xml === '') {
+        // A document of an office suite declares no type: one that does (to declare entities, read elsewhere or swell)
+        // is not read.
+        if ($xml === '' || stripos($xml, '<!DOCTYPE') !== false) {
             return null;
         }
         $doc = new \DOMDocument();
