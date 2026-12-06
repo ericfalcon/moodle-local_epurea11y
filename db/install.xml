@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/epurea11y/db" VERSION="20261206" COMMENT="XMLDB file for Moodle local/epurea11y"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="local_epurea11y_check" COMMENT="Points of accessibility of a course confirmed by a teacher in the guide « Accessibility of the course » (subtitles of a video, accessible document…); the same as theme_epure_a11ycheck of the theme Épure, kept in step with it">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Course"/>
+        <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Activity, 0 for the course and its sections"/>
+        <FIELD NAME="checkkey" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Point confirmed: its kind and what it is about (a file by its content, a video by its address)"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Teacher who confirmed"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Time of the confirmation"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="coursecmcheck" UNIQUE="true" FIELDS="courseid, cmid, checkkey"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_epurea11y_score" COMMENT="Score of accessibility of each course, week by week (guide « Accessibility of the course »); the same as theme_epure_a11yscore of the theme Épure, kept in step with it">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Course"/>
+        <FIELD NAME="weekstart" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Start of the week of the score: Monday at midnight UTC"/>
+        <FIELD NAME="cacherev" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Revision of the course when it was read: read again when it changes"/>
+        <FIELD NAME="score" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="100" SEQUENCE="false" COMMENT="Score of the course, out of 100"/>
+        <FIELD NAME="parts" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Parts of the course read"/>
+        <FIELD NAME="blocking" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Blocking mistakes"/>
+        <FIELD NAME="serious" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Serious mistakes"/>
+        <FIELD NAME="minor" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Minor mistakes"/>
+        <FIELD NAME="timecomputed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Time the course was read"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="courseweek" UNIQUE="true" FIELDS="courseid, weekstart"/>
+        <INDEX NAME="weekstart" UNIQUE="false" FIELDS="weekstart"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

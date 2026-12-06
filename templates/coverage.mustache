@@ -1,0 +1,124 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_epurea11y/coverage
+
+    Page « What Épure covers in accessibility »: the referential shown and the others, then, by who answers them (the
+    theme, the guide, the authors, Moodle, beyond the referential), each point with its criteria.
+
+    Example context (json):
+    {
+        "referential": "RGAA 4.1.2 (France)",
+        "models": [{"label": "France: RGAA (referential of this site)", "url": "#", "current": true},
+            {"label": "Other countries: WCAG", "url": "#", "current": false}],
+        "levels": [{"level": "theme", "heading": "What the theme ensures on every page", "intro": "Nothing to do.",
+            "items": [{"key": "skiplinks", "title": "Skip links", "text": "The first links go to the content.",
+                "references": "RGAA 4.1.2: 12.7 (WCAG 2.4.1)"}]}],
+        "statementurl": "#", "notepure": "", "isrgaa": true,
+        "gridtitle": "All the criteria of the RGAA 4.1.2 (106)", "gridintro": "For each criterion: who answers it.",
+        "gridcounts": "80 conform", "downloadselector": "",
+        "groups": [{"topic": "Images", "rows": [{"number": "1.1", "title": "Chaque image porteuse d’information a-t-elle une alternative textuelle ?",
+            "wcag": "1.1.1", "owner": "The guide", "state": "c", "statelabel": "Conform", "note": "Checked."}]}],
+        "hasbeyond": false, "beyond": [], "hasstatementneeds": false, "statementneeds": []
+    }
+}}
+<div class="epure-coverage">
+    <p>{{#str}}coverage_intro, local_epurea11y{{/str}}</p>
+    {{#notepure}}<div class="alert alert-info">{{notepure}}</div>{{/notepure}}
+    <p><strong>{{#str}}coverage_referential, local_epurea11y, {{referential}}{{/str}}</strong></p>
+    <nav aria-labelledby="epure-coverage-models">
+        <h2 class="h6" id="epure-coverage-models">{{#str}}coverage_models, local_epurea11y{{/str}}</h2>
+        <ul class="epure-coverage-models">
+            {{#models}}
+                <li>
+                    {{#current}}<span aria-current="page">{{label}}</span>{{/current}}
+                    {{^current}}<a href="{{url}}">{{label}}</a>{{/current}}
+                </li>
+            {{/models}}
+        </ul>
+    </nav>
+    <p class="alert alert-info">{{#str}}coverage_disclaimer, local_epurea11y{{/str}}</p>
+    {{#levels}}
+        <section class="epure-coverage-level" aria-labelledby="epure-coverage-{{level}}">
+            <h2 id="epure-coverage-{{level}}">{{heading}}</h2>
+            <p>{{intro}}</p>
+            <ul class="epure-coverage-items">
+                {{#items}}
+                    <li>
+                        <h3 class="h5">{{title}}</h3>
+                        <p class="mb-1">{{text}}</p>
+                        <p class="epure-coverage-references">{{references}}</p>
+                    </li>
+                {{/items}}
+            </ul>
+        </section>
+    {{/levels}}
+    <section class="epure-coverage-grid" aria-labelledby="epure-coverage-grid">
+        <h2 id="epure-coverage-grid">{{gridtitle}}</h2>
+        <p>{{gridintro}}</p>
+        <p><strong>{{gridcounts}}</strong></p>
+        {{{downloadselector}}}
+        <div class="table-responsive" tabindex="0" role="region" aria-labelledby="epure-coverage-grid">
+            <table class="generaltable epure-coverage-table">
+                <caption class="sr-only visually-hidden">{{gridtitle}}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}coverage_grid_criterion, local_epurea11y{{/str}}</th>
+                        <th scope="col">{{#str}}coverage_grid_title, local_epurea11y{{/str}}</th>
+                        <th scope="col">{{#str}}coverage_grid_who, local_epurea11y{{/str}}</th>
+                        <th scope="col">{{#str}}coverage_grid_state, local_epurea11y{{/str}}</th>
+                        <th scope="col">{{#str}}coverage_grid_remark, local_epurea11y{{/str}}</th>
+                    </tr>
+                </thead>
+                {{#groups}}
+                    <tbody>
+                        {{#topic}}<tr class="epure-coverage-topic"><th scope="rowgroup" colspan="5">{{topic}}</th></tr>{{/topic}}
+                        {{#rows}}
+                            <tr>
+                                <th scope="row">{{number}}{{#wcag}}<span class="epure-coverage-wcag">WCAG {{wcag}}</span>{{/wcag}}</th>
+                                <td>{{title}}</td>
+                                <td>{{owner}}</td>
+                                <td><span class="epure-coverage-state epure-coverage-state-{{state}}">{{statelabel}}</span></td>
+                                <td>{{note}}</td>
+                            </tr>
+                        {{/rows}}
+                    </tbody>
+                {{/groups}}
+            </table>
+        </div>
+        {{#isrgaa}}<p class="epure-coverage-references">{{#str}}coverage_grid_rgaasource, local_epurea11y{{/str}}</p>{{/isrgaa}}
+    </section>
+    {{#hasbeyond}}
+        <section aria-labelledby="epure-coverage-beyond">
+            <h2 id="epure-coverage-beyond">{{#str}}coverage_grid_beyond, local_epurea11y{{/str}}</h2>
+            <p>{{#str}}coverage_grid_beyond_intro, local_epurea11y{{/str}}</p>
+            <ul class="epure-coverage-items">
+                {{#beyond}}<li><h3 class="h5">{{number}} {{title}}</h3><p class="mb-1">{{note}}</p></li>{{/beyond}}
+            </ul>
+        </section>
+    {{/hasbeyond}}
+    {{#hasstatementneeds}}
+        <section aria-labelledby="epure-coverage-statementneeds">
+            <h2 id="epure-coverage-statementneeds">{{#str}}coverage_grid_statement, local_epurea11y{{/str}}</h2>
+            <p>{{#str}}coverage_grid_statement_intro, local_epurea11y{{/str}}</p>
+            <ul class="epure-coverage-items">
+                {{#statementneeds}}<li><h3 class="h5">{{title}}</h3><p class="mb-1">{{text}}</p><p class="epure-coverage-references">{{who}}</p></li>{{/statementneeds}}
+            </ul>
+        </section>
+    {{/hasstatementneeds}}
+    {{#statementurl}}<p><a href="{{statementurl}}">{{#str}}coverage_statement_link, local_epurea11y{{/str}}</a></p>{{/statementurl}}
+</div>

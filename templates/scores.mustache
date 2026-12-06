@@ -1,0 +1,160 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_epurea11y/scores
+
+    The accessibility of the courses, as their guides read it in the background: the average score, the courses and the
+    categories with the lowest scores, the score week by week, how the reading goes. The words say every figure; the
+    bars repeat them for the eyes.
+
+    Example context (json):
+    {
+        "url": "#",
+        "hasdata": true, "score": 78, "scoretext": "Average score: 78 %",
+        "coursestext": "12 courses read", "blockingtext": "Courses with a blocking mistake: 3",
+        "levels": [{"level": "blocking", "text": "Blocking: 4"}, {"level": "serious", "text": "Serious: 9"},
+            {"level": "minor", "text": "Minor: 2"}],
+        "hascourses": true,
+        "courses": [{"name": "Safety at work", "url": "#", "score": 45, "blocking": 2}],
+        "hascategories": true,
+        "categories": [{"name": "Health", "courses": 5, "score": 70, "blocking": 2}],
+        "hasweeks": true, "change": "4 points more in 2 weeks",
+        "weeks": [{"date": "16/11/26", "score": 78, "courses": 12}, {"date": "02/11/26", "score": 74, "courses": 12}],
+        "computed": "Last read: Thursday, 19 November 2026, 2:14 AM", "download": "",
+        "categorychoices": [{"value": 0, "name": "All the categories", "selected": true},
+            {"value": 2, "name": "Health", "selected": false}]
+    }
+}}
+<div class="epure-a11yscores local-epurea11y-scores">
+<section class="epure-a11yscores-section">
+    <form class="epure-a11yscores-choose" method="get" action="{{url}}">
+        <label for="epure-a11yscores-categoryid">{{#str}}a11yscores_category, local_epurea11y{{/str}}</label>
+        <select class="form-select custom-select" id="epure-a11yscores-categoryid" name="categoryid">
+            {{#categorychoices}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/categorychoices}}
+        </select>
+        <button type="submit" class="btn btn-secondary">{{#str}}a11yscores_go, local_epurea11y{{/str}}</button>
+    </form>
+    {{#hasdata}}
+    <div class="epure-a11yscores-summary">
+        <p class="epure-a11yscores-score">{{scoretext}}</p>
+        <div class="epure-a11yscores-bar" aria-hidden="true"><span class="epure-a11yscores-fill" style="width: {{score}}%"></span></div>
+        <ul class="epure-a11yscores-figures">
+            <li>{{coursestext}}</li>
+            <li>{{blockingtext}}</li>
+            {{#levels}}<li><span class="epure-a11y-pill epure-a11y-pill-{{level}}">{{text}}</span></li>{{/levels}}
+        </ul>
+        {{#change}}<p class="epure-a11yscores-change">{{change}}</p>{{/change}}
+    </div>
+    {{/hasdata}}
+    {{#health}}
+    <div class="epure-a11yscores-health">
+        <h3 class="h4">{{#str}}a11yhealth, local_epurea11y{{/str}}</h3>
+        <ul>
+            {{#lines}}<li>{{.}}</li>{{/lines}}
+        </ul>
+        {{#hasalerts}}
+        <div class="alert alert-warning">
+            <ul class="mb-0">{{#alerts}}<li>{{.}}</li>{{/alerts}}</ul>
+            <p class="mb-0"><a href="{{tasksurl}}">{{#str}}a11yhealth_tasks, local_epurea11y{{/str}}</a></p>
+        </div>
+        {{/hasalerts}}
+    </div>
+    {{/health}}
+    {{#hasdata}}
+    {{#hascourses}}
+    <h3 class="h4">{{#str}}a11yscores_lowest, local_epurea11y{{/str}}</h3>
+    <div class="table-responsive">
+        <table class="table generaltable epure-a11yscores-table">
+            <caption class="sr-only visually-hidden">{{#str}}a11yscores_lowest, local_epurea11y{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}course{{/str}}</th>
+                    <th scope="col" class="text-end">{{#str}}a11yscores_scorecol, local_epurea11y{{/str}}</th>
+                    <th scope="col" class="text-end">{{#str}}courseaccessibility_level_blocking, local_epurea11y{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#courses}}
+                <tr>
+                    <th scope="row"><a href="{{url}}">{{name}}</a></th>
+                    <td class="text-end">{{score}} %</td>
+                    <td class="text-end">{{blocking}}</td>
+                </tr>
+                {{/courses}}
+            </tbody>
+        </table>
+    </div>
+    {{/hascourses}}
+    {{#hascategories}}
+    <h3 class="h4">{{#str}}a11yscores_categories, local_epurea11y{{/str}}</h3>
+    <div class="table-responsive">
+        <table class="table generaltable epure-a11yscores-table">
+            <caption class="sr-only visually-hidden">{{#str}}a11yscores_categories, local_epurea11y{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}category{{/str}}</th>
+                    <th scope="col" class="text-end">{{#str}}courses{{/str}}</th>
+                    <th scope="col" class="text-end">{{#str}}a11yscores_scorecol, local_epurea11y{{/str}}</th>
+                    <th scope="col" class="text-end">{{#str}}a11yscores_blockingcol, local_epurea11y{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#categories}}
+                <tr>
+                    <th scope="row">{{name}}</th>
+                    <td class="text-end">{{courses}}</td>
+                    <td class="text-end">{{score}} %</td>
+                    <td class="text-end">{{blocking}}</td>
+                </tr>
+                {{/categories}}
+            </tbody>
+        </table>
+    </div>
+    {{/hascategories}}
+    {{#hasweeks}}
+    <h3 class="h4">{{#str}}a11yscores_weeks, local_epurea11y{{/str}}</h3>
+    <div class="table-responsive">
+        <table class="table generaltable epure-a11yscores-table epure-a11yscores-weeks">
+            <caption class="sr-only visually-hidden">{{#str}}a11yscores_weeks, local_epurea11y{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}a11yscores_week, local_epurea11y{{/str}}</th>
+                    <th scope="col">{{#str}}a11yscores_scorecol, local_epurea11y{{/str}}</th>
+                    <th scope="col" class="text-end">{{#str}}a11yscores_coursescol, local_epurea11y{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#weeks}}
+                <tr>
+                    <th scope="row">{{date}}</th>
+                    <td>
+                        <span class="epure-a11yscores-weekbar" aria-hidden="true"><span style="width: {{score}}%"></span></span>
+                        {{score}} %
+                    </td>
+                    <td class="text-end">{{courses}}</td>
+                </tr>
+                {{/weeks}}
+            </tbody>
+        </table>
+    </div>
+    {{/hasweeks}}
+    <p class="epure-a11yscores-note">{{computed}} {{#str}}a11yscores_how, local_epurea11y{{/str}}</p>
+    {{#download}}<div class="epure-a11yscores-download">{{{download}}}</div>{{/download}}
+    {{/hasdata}}
+    {{^hasdata}}<p>{{#str}}a11yscores_none, local_epurea11y{{/str}}</p>{{/hasdata}}
+</section>
+</div>

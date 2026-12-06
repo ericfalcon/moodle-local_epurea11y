@@ -1,0 +1,61 @@
+name: Release
+
+# A tag v<release>-moodle<version> (v1.0.0-moodle405), pushed on the branch of that version of Moodle, publishes the
+# release of the plugin for it: the zip for the directory of the plugins of Moodle (git archive, without the files of
+# .gitattributes export-ignore) and the notes of its version in CHANGES.md.
+# Run by hand (Actions > Release > Run workflow) on a branch MOODLE_xxx_STABLE, it publishes the release of that branch
+# and creates its tag.
+on:
+  push:
+    tags: ['v*-moodle*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check the tag against version.php
+        run: |
+          release=$(sed -n "s/^\$plugin->release *= *'\(.*\)';.*/\1/p" version.php)
+          moodle=$(sed -n "s/^\$plugin->supported *= *\[\([0-9]*\), *\([0-9]*\)\];.*/\1-\2/p" version.php)
+          from=${moodle%-*}
+          to=${moodle#*-}
+          if [ "$from" != "$to" ]; then
+            echo "::error::version.php supports Moodle $from to $to: a release is made from a branch MOODLE_xxx_STABLE."
+            exit 1
+          fi
+          tag="v$release-moodle$from"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$tag" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match version.php ($tag)."
+            exit 1
+          fi
+          echo "RELEASE=$release" >> "$GITHUB_ENV"
+          echo "MOODLE=$from" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Build the zip of the plugin
+        run: git archive --format=zip --prefix=epurea11y/ -o "local_epurea11y-$RELEASE-moodle$MOODLE.zip" HEAD
+
+      - name: Take the notes of the version from CHANGES.md
+        run: |
+          awk -v head="## $RELEASE " 'index($0, "## ") == 1 { if (found) exit; found = index($0 " ", head) == 1; next } found' \
+            CHANGES.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::No section « ## $RELEASE » in CHANGES.md."
+            exit 1
+          fi
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${MOODLE:0:1}.${MOODLE:1}"
+          gh release create "$TAG" "local_epurea11y-$RELEASE-moodle$MOODLE.zip" --target "$GITHUB_SHA" \
+            --title "Épure accessibilité $RELEASE pour Moodle ${v/.0/.}" --notes-file notes.md

@@ -1,0 +1,373 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_epurea11y/course_accessibility
+
+    Guide « Accessibility of the course », for its teachers: the figures of the course, then each section with the
+    parts of the course that hold something to fix or to confirm. The points found without a person are listed with
+    what to do and a link to change the part, a name, the images, frames, links, tables, titles and colours to correct here; the points to confirm are boxes, confirmed for all the teachers of the
+    course with one button. Printed, it is the report of the course, without its buttons.
+
+    Example context (json):
+    {
+        "reporttitle": "Accessibility of « Safety at work » on 05/11/26", "action": "#", "download": "", "sesskey": "abc", "checklisturl": "#", "courseurl": "#",
+        "summary": "3 points to fix, 1 to confirm", "score": 70, "scoretext": "Accessibility score of the course: 70 %",
+        "levels": [{"level": "blocking", "count": 1, "text": "Blocking: 1"}], "hasfirst": true,
+        "first": [{"name": "Risks", "section": "Week 1", "url": "#epure-a11y-cm-4", "here": true}], "hasfilter": true,
+        "filtershown": "Parts shown: {$a}", "filters": [{"value": "", "label": "All", "checked": true}], "done": "5 parts out of 8 have nothing left", "percent": 62,
+        "hastoconfirm": true, "hasform": true, "savelabel": "Save the confirmations",
+        "sections": [{"name": "Week 1", "id": "epure-a11y-section-1", "parts": [{
+            "id": "epure-a11y-cm-4", "name": "Risks", "icon": "", "type": "Page",
+            "state": {"class": "issues", "icon": "fa-triangle-exclamation", "text": "2 points to fix, 1 to confirm"},
+            "hasissues": true, "issues": [{"text": "Images without a text alternative: 2. Describe each one.", "cause": "Images without a text alternative: 2.", "advice": "Describe each one.", "level": "blocking", "levellabel": "Blocking"}], "levels": "blocking", "level": "blocking",
+            "hasplaces": true, "places": [{"label": "Chapter « Settings »", "sep": ": ", "issues": "2 images used as links",
+                "url": "#", "linktext": "Change chapter « Settings »"}],
+            "altmax": 250, "hasfixframes": true, "fixframes": [{"id": "epure-a11y-cm-4-frames-0", "key": "page-content-4-0-abc", "label": "Title of the frame « youtube.com/embed/abc »"}],
+            "hasfixtables": true, "fixtables": [{"id": "epure-a11y-cm-4-tables-0", "key": "page-content-4-0-def", "label": "The first row of this table is its header: « Name | Date »"}],
+            "hasfixlinks": true, "fixlinks": [{"id": "epure-a11y-cm-4-links-0", "key": "page-content-4-0-ghi", "label": "New text of the link to « example.org » (now « click here »)"}],
+            "hasfixheadings": true, "fixheadings": [{"id": "epure-a11y-cm-4-headings-0", "key": "page-content-4-0-jkl", "label": "Put the titles of this text in order: levels 2, 4 become 2, 3"}],
+            "hasrename": true, "rename": {"id": "epure-a11y-cm-4-rename", "field": "rename", "cmid": 4, "value": "Risks", "label": "New name of « Risks » (Week 1)", "help": "A name a learner understands."},
+            "haschecks": true, "checks": [{"name": "4|captions:abc", "id": "epure-a11y-check-cm-4-0",
+                "label": "The video « youtube.com » has subtitles", "help": "Subtitles let the deaf follow.",
+                "checked": false}],
+            "links": [{"url": "#", "text": "Change « Risks »"}]
+        }]}]
+    }
+}}
+<div class="epure-a11yguide">
+    <p class="epure-a11yguide-print-title d-none d-print-block">{{reporttitle}}</p>
+    <p class="epure-a11yguide-intro">{{#str}}courseaccessibility_intro, local_epurea11y{{/str}}</p>
+
+    <div class="epure-a11yguide-summary">
+        <p class="epure-a11yguide-score">{{scoretext}}</p>
+        <div class="epure-a11yguide-bar" aria-hidden="true"><span style="width: {{score}}%"></span></div>
+        <ul class="epure-a11yguide-levels">
+            {{#levels}}<li class="epure-a11yguide-level epure-a11yguide-level-{{level}}">{{text}}</li>{{/levels}}
+        </ul>
+        <p class="epure-a11yguide-summary-text">{{summary}} · {{done}}</p>
+        <p class="epure-a11yguide-help d-print-none">{{#str}}courseaccessibility_score_help, local_epurea11y{{/str}}</p>
+        <div class="epure-a11yguide-actions d-print-none">
+            <button type="button" class="btn btn-secondary" data-action="epure-a11yguide-print">
+                <i class="fa fa-print" aria-hidden="true"></i> {{#str}}courseaccessibility_print, local_epurea11y{{/str}}
+            </button>
+            <a class="btn btn-secondary" href="{{checklisturl}}">
+                <i class="fa fa-list-check" aria-hidden="true"></i> {{#str}}checklist_open, local_epurea11y{{/str}}
+            </a>
+        </div>
+        {{#download}}<div class="epure-a11yguide-download d-print-none">{{{download}}}</div>{{/download}}
+    </div>
+
+    {{#hasfirst}}
+        <section class="epure-a11yguide-first" aria-labelledby="epure-a11yguide-first">
+            <h3 id="epure-a11yguide-first">{{#str}}courseaccessibility_first, local_epurea11y{{/str}}</h3>
+            <p class="epure-a11yguide-help">{{#str}}courseaccessibility_first_help, local_epurea11y{{/str}}</p>
+            <ol>
+                {{#first}}
+                    <li><a href="{{url}}">{{name}}</a> <span class="epure-a11yguide-first-section">· {{section}}</span>
+                        {{#here}}<span class="epure-a11yguide-here">{{#str}}courseaccessibility_fixhere, local_epurea11y{{/str}}</span>{{/here}}</li>
+                {{/first}}
+            </ol>
+            {{#morefirst}}<p class="epure-a11yguide-help">{{#str}}courseaccessibility_first_more, local_epurea11y{{/str}}</p>{{/morefirst}}
+        </section>
+    {{/hasfirst}}
+
+    {{#hasfilter}}
+        <fieldset class="epure-a11yguide-filter d-print-none" data-shown="{{filtershown}}">
+            <legend>{{#str}}courseaccessibility_filter, local_epurea11y{{/str}}</legend>
+            <div class="epure-a11yguide-filter-choices">
+                {{#filters}}
+                    <label class="epure-a11yguide-filter-choice">
+                        <input type="radio" name="epure-a11yguide-filter" value="{{value}}" {{#checked}}checked{{/checked}}>
+                        <span>{{label}}</span>
+                    </label>
+                {{/filters}}
+            </div>
+            <p class="epure-a11yguide-filter-status" role="status" data-region="epure-a11yguide-filter-status"></p>
+        </fieldset>
+    {{/hasfilter}}
+
+    <form method="post" action="{{action}}" class="epure-a11yguide-form">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#sections}}
+            <section class="epure-a11yguide-section" aria-labelledby="{{id}}">
+                <h3 class="epure-a11yguide-section-name" id="{{id}}">{{name}}</h3>
+                {{#parts}}
+                    <article class="epure-a11yguide-part epure-a11yguide-is-{{state.class}}" id="{{id}}" tabindex="-1" aria-labelledby="{{id}}-name" data-levels="{{levels}}">
+                        <div class="epure-a11yguide-part-head">
+                            {{#icon}}<img class="epure-a11yguide-part-icon" src="{{icon}}" alt="">{{/icon}}
+                            <h4 class="epure-a11yguide-part-name" id="{{id}}-name">{{name}}{{#type}} <span class="epure-a11yguide-part-type">· {{type}}</span>{{/type}}</h4>
+                            <p class="epure-a11yguide-state"><i class="fa {{state.icon}}" aria-hidden="true"></i> {{state.text}}</p>
+                        </div>
+                        {{#hasissues}}
+                            <ul class="epure-a11yguide-issues">
+                                {{#issues}}<li><span class="epure-a11yguide-level epure-a11yguide-level-{{level}}">{{levellabel}}</span> <strong class="epure-a11yguide-cause">{{cause}}</strong>{{#advice}} {{advice}}{{/advice}}</li>{{/issues}}
+                            </ul>
+                        {{/hasissues}}
+                        {{#hasplaces}}
+                            <p class="epure-a11yguide-places-title">{{#str}}courseaccessibility_places, local_epurea11y{{/str}}</p>
+                            <ul class="epure-a11yguide-places">
+                                {{#places}}
+                                    <li><span class="epure-a11yguide-place">{{label}}</span>{{{sep}}}<span class="epure-a11yguide-cause">{{issues}}</span> <a class="d-print-none" href="{{url}}" aria-label="{{linktext}}">{{#str}}courseaccessibility_editplace_short, local_epurea11y{{/str}}</a></li>
+                                {{/places}}
+                            </ul>
+                        {{/hasplaces}}
+                        {{#hasrename}}
+                            <div class="epure-a11yguide-rename d-print-none">
+                                {{#rename}}
+                                    <label for="{{id}}">{{label}}</label>
+                                    <input type="text" class="form-control" id="{{id}}" name="{{field}}[{{cmid}}]" value="{{value}}"{{#placeholder}} placeholder="{{.}}"{{/placeholder}} maxlength="255"{{#required}} required{{/required}} aria-describedby="{{id}}-help">
+                                    <p class="epure-a11yguide-check-help" id="{{id}}-help">{{help}}</p>
+                                {{/rename}}
+                            </div>
+                        {{/hasrename}}
+                        {{#haswrite}}
+                            <div class="epure-a11yguide-rename epure-a11yguide-write d-print-none">
+                                {{#write}}
+                                    <label for="{{id}}">{{label}}</label>
+                                    <textarea class="form-control" id="{{id}}" name="instructions[{{cmid}}]" rows="5" aria-describedby="{{id}}-help"></textarea>
+                                    <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_write_help, local_epurea11y{{/str}}</p>
+                                {{/write}}
+                            </div>
+                        {{/haswrite}}
+                        {{#hasaltimages}}
+                            <fieldset class="epure-a11yguide-alts d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_alt_title, local_epurea11y{{/str}}</legend>
+                                {{#altimages}}
+                                    <div class="epure-a11yguide-alt">
+                                        {{#url}}<img class="epure-a11yguide-alt-preview" src="{{url}}" alt="">{{/url}}
+                                        <div class="epure-a11yguide-alt-fields">
+                                            <label for="{{id}}">{{label}}</label>
+                                            <input type="text" class="form-control" id="{{id}}" name="alt[{{key}}]" maxlength="{{altmax}}" aria-describedby="{{id}}-help">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" id="{{id}}-decorative" name="decorative[{{key}}]" value="1">
+                                                <label class="form-check-label" for="{{id}}-decorative">{{#str}}courseaccessibility_alt_decorative, local_epurea11y{{/str}}</label>
+                                            </div>
+                                            <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_alt_help, local_epurea11y{{/str}}</p>
+                                        </div>
+                                    </div>
+                                {{/altimages}}
+                            </fieldset>
+                        {{/hasaltimages}}
+                        {{#hasfixframes}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_frames_title, local_epurea11y{{/str}}</legend>
+                                {{#fixframes}}
+                                    <div class="epure-a11yguide-alt">
+                                        <div class="epure-a11yguide-alt-fields">
+                                            <label for="{{id}}">{{label}}</label>
+                                            <input type="text" class="form-control" id="{{id}}" name="frametitle[{{key}}]" maxlength="{{altmax}}" aria-describedby="{{id}}-help">
+                                            <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_frames_help, local_epurea11y{{/str}}</p>
+                                        </div>
+                                    </div>
+                                {{/fixframes}}
+                            </fieldset>
+                        {{/hasfixframes}}
+                        {{#hasfiximagelinks}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_imagelinks_title, local_epurea11y{{/str}}</legend>
+                                {{#fiximagelinks}}
+                                    <div class="epure-a11yguide-alt">
+                                        {{#image}}<img class="epure-a11yguide-alt-preview" src="{{image}}" alt="">{{/image}}
+                                        <div class="epure-a11yguide-alt-fields">
+                                            <label for="{{id}}">{{label}}</label>
+                                            <input type="text" class="form-control" id="{{id}}" name="linkalt[{{key}}]" maxlength="{{altmax}}" aria-describedby="{{id}}-help">
+                                            <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_imagelinks_help, local_epurea11y{{/str}}</p>
+                                        </div>
+                                    </div>
+                                {{/fiximagelinks}}
+                            </fieldset>
+                        {{/hasfiximagelinks}}
+                        {{#hasfixtables}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_tables_title, local_epurea11y{{/str}}</legend>
+                                {{#fixtables}}
+                                    <fieldset class="epure-a11yguide-check" aria-describedby="{{id}}-help">
+                                        <legend class="epure-a11yguide-check-legend">{{label}}</legend>
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input" id="{{id}}-header" name="tablehead[{{key}}]" value="header">
+                                            <label class="form-check-label" for="{{id}}-header">{{#str}}courseaccessibility_fix_tables_header, local_epurea11y{{/str}}</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input" id="{{id}}-layout" name="tablehead[{{key}}]" value="layout">
+                                            <label class="form-check-label" for="{{id}}-layout">{{#str}}courseaccessibility_fix_tables_layout, local_epurea11y{{/str}}</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input" id="{{id}}-none" name="tablehead[{{key}}]" value="none" checked>
+                                            <label class="form-check-label" for="{{id}}-none">{{#str}}courseaccessibility_fix_tables_none, local_epurea11y{{/str}}</label>
+                                        </div>
+                                        <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_tables_help, local_epurea11y{{/str}}</p>
+                                    </fieldset>
+                                {{/fixtables}}
+                            </fieldset>
+                        {{/hasfixtables}}
+                        {{#hasfixlinks}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_links_title, local_epurea11y{{/str}}</legend>
+                                {{#fixlinks}}
+                                    <div class="epure-a11yguide-alt">
+                                        <div class="epure-a11yguide-alt-fields">
+                                            <label for="{{id}}">{{label}}</label>
+                                            <input type="text" class="form-control" id="{{id}}" name="linktext[{{key}}]" maxlength="{{altmax}}" aria-describedby="{{id}}-help">
+                                            <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_links_help, local_epurea11y{{/str}}</p>
+                                        </div>
+                                    </div>
+                                {{/fixlinks}}
+                            </fieldset>
+                        {{/hasfixlinks}}
+                        {{#hasfixurllinks}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_urllinks_title, local_epurea11y{{/str}}</legend>
+                                {{#fixurllinks}}
+                                    <div class="epure-a11yguide-alt">
+                                        <div class="epure-a11yguide-alt-fields">
+                                            <label for="{{id}}">{{label}}</label>
+                                            <input type="text" class="form-control" id="{{id}}" name="urltext[{{key}}]" maxlength="{{altmax}}" aria-describedby="{{id}}-help">
+                                            <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_urllinks_help, local_epurea11y{{/str}}</p>
+                                        </div>
+                                    </div>
+                                {{/fixurllinks}}
+                            </fieldset>
+                        {{/hasfixurllinks}}
+                        {{#hasfixheadings}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_headings_title, local_epurea11y{{/str}}</legend>
+                                {{#fixheadings}}
+                                    <div class="form-check epure-a11yguide-check">
+                                        <input type="checkbox" class="form-check-input" id="{{id}}" name="headings[{{key}}]" value="1" aria-describedby="{{id}}-help">
+                                        <label class="form-check-label" for="{{id}}">{{label}}</label>
+                                        <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_headings_help, local_epurea11y{{/str}}</p>
+                                    </div>
+                                {{/fixheadings}}
+                            </fieldset>
+                        {{/hasfixheadings}}
+                        {{#hasfixcontrast}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_contrast_title, local_epurea11y{{/str}}</legend>
+                                {{#fixcontrast}}
+                                    <div class="form-check epure-a11yguide-check">
+                                        <input type="checkbox" class="form-check-input" id="{{id}}" name="uncolour[{{key}}]" value="1" aria-describedby="{{id}}-help">
+                                        <label class="form-check-label" for="{{id}}">{{label}}</label>
+                                        <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_contrast_help, local_epurea11y{{/str}}</p>
+                                    </div>
+                                {{/fixcontrast}}
+                            </fieldset>
+                        {{/hasfixcontrast}}
+                        {{#hasfixemptyheadings}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_emptyheadings_title, local_epurea11y{{/str}}</legend>
+                                {{#fixemptyheadings}}
+                                    <div class="form-check epure-a11yguide-check">
+                                        <input type="checkbox" class="form-check-input" id="{{id}}" name="emptyheadings[{{key}}]" value="1" aria-describedby="{{id}}-help">
+                                        <label class="form-check-label" for="{{id}}">{{label}}</label>
+                                        <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_emptyheadings_help, local_epurea11y{{/str}}</p>
+                                    </div>
+                                {{/fixemptyheadings}}
+                            </fieldset>
+                        {{/hasfixemptyheadings}}
+                        {{#hasfixmoving}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_moving_title, local_epurea11y{{/str}}</legend>
+                                {{#fixmoving}}
+                                    <div class="form-check epure-a11yguide-check">
+                                        <input type="checkbox" class="form-check-input" id="{{id}}" name="unmove[{{key}}]" value="1" aria-describedby="{{id}}-help">
+                                        <label class="form-check-label" for="{{id}}">{{label}}</label>
+                                        <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_moving_help, local_epurea11y{{/str}}</p>
+                                    </div>
+                                {{/fixmoving}}
+                            </fieldset>
+                        {{/hasfixmoving}}
+                        {{#hasfixtabindex}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_tabindex_title, local_epurea11y{{/str}}</legend>
+                                {{#fixtabindex}}
+                                    <div class="form-check epure-a11yguide-check">
+                                        <input type="checkbox" class="form-check-input" id="{{id}}" name="taborder[{{key}}]" value="1" aria-describedby="{{id}}-help">
+                                        <label class="form-check-label" for="{{id}}">{{label}}</label>
+                                        <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_tabindex_help, local_epurea11y{{/str}}</p>
+                                    </div>
+                                {{/fixtabindex}}
+                            </fieldset>
+                        {{/hasfixtabindex}}
+                        {{#hasfixfakelists}}
+                            <fieldset class="epure-a11yguide-alts epure-a11yguide-fixes d-print-none">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_fix_fakelists_title, local_epurea11y{{/str}}</legend>
+                                {{#fixfakelists}}
+                                    <div class="form-check epure-a11yguide-check">
+                                        <input type="checkbox" class="form-check-input" id="{{id}}" name="makelists[{{key}}]" value="1" aria-describedby="{{id}}-help">
+                                        <label class="form-check-label" for="{{id}}">{{label}}</label>
+                                        <p class="epure-a11yguide-check-help" id="{{id}}-help">{{#str}}courseaccessibility_fix_fakelists_help, local_epurea11y{{/str}}</p>
+                                    </div>
+                                {{/fixfakelists}}
+                            </fieldset>
+                        {{/hasfixfakelists}}
+                        {{#haschecks}}
+                            <fieldset class="epure-a11yguide-checks">
+                                <legend class="epure-a11yguide-checks-title">{{#str}}courseaccessibility_checks, local_epurea11y{{/str}}</legend>
+                                {{#checks}}
+                                    <div class="form-check epure-a11yguide-check">
+                                        <input type="checkbox" class="form-check-input" id="{{id}}" name="check[]" value="{{name}}" aria-describedby="{{id}}-help"{{#checked}} checked{{/checked}}{{^canconfirm}} disabled{{/canconfirm}}>
+                                        {{#canconfirm}}{{#checked}}<input type="hidden" name="shown[]" value="{{name}}">{{/checked}}{{/canconfirm}}
+                                        <label class="form-check-label" for="{{id}}">{{label}}</label>
+                                        <p class="epure-a11yguide-check-help" id="{{id}}-help">{{help}}{{#confirmed}} <span class="epure-a11yguide-confirmed">{{confirmed}}</span>{{/confirmed}}</p>
+                                        {{#link}}<p class="epure-a11yguide-check-link d-print-none"><a href="{{link}}">{{linktext}}</a></p>{{/link}}
+                                    </div>
+                                {{/checks}}
+                            </fieldset>
+                        {{/haschecks}}
+                        {{^ok}}
+                            <ul class="epure-a11yguide-links d-print-none">
+                                {{#links}}<li><a href="{{url}}">{{text}}</a></li>{{/links}}
+                            </ul>
+                        {{/ok}}
+                    </article>
+                {{/parts}}
+            </section>
+        {{/sections}}
+        {{#hasform}}
+            <div class="epure-a11yguide-save d-print-none">
+                <button type="submit" class="btn btn-primary">{{savelabel}}</button>
+                <a class="btn btn-secondary" href="{{courseurl}}">{{#str}}cancel{{/str}}</a>
+            </div>
+        {{/hasform}}
+    </form>
+</div>
+{{#js}}
+    // The filter: only the parts with a mistake of this severity, or with points to confirm; a section without any
+    // part left is hidden too. The number of parts shown is told.
+    document.querySelectorAll('.epure-a11yguide-filter').forEach(function(filter) {
+        var guide = filter.closest('.epure-a11yguide');
+        var status = filter.querySelector('[data-region="epure-a11yguide-filter-status"]');
+        filter.addEventListener('change', function() {
+            var value = filter.querySelector('input:checked').value;
+            var shown = 0;
+            guide.querySelectorAll('.epure-a11yguide-part').forEach(function(part) {
+                var levels = (part.getAttribute('data-levels') || '').split(' ');
+                part.hidden = value !== '' && levels.indexOf(value) === -1;
+                shown += part.hidden ? 0 : 1;
+            });
+            guide.querySelectorAll('.epure-a11yguide-section').forEach(function(section) {
+                section.hidden = !section.querySelector('.epure-a11yguide-part:not([hidden])');
+            });
+            status.textContent = filter.getAttribute('data-shown').replace('{$a}', shown);
+        });
+    });
+    document.querySelectorAll('[data-action="epure-a11yguide-print"]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            window.print();
+        });
+    });
+{{/js}}
