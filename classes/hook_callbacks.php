@@ -47,12 +47,11 @@ class hook_callbacks {
     public static function before_standard_footer_html_generation(
         \core\hook\output\before_standard_footer_html_generation $hook
     ): void {
-        global $PAGE;
+        global $PAGE, $OUTPUT;
         if (accessibility_statement::shown($PAGE)) {
-            $hook->add_html(\html_writer::div(\html_writer::link(
-                accessibility_statement::url(),
-                get_string('a11ystatement', 'local_epurea11y')
-            ), 'epure-a11y-footer-link'));
+            $hook->add_html($OUTPUT->render_from_template('local_epurea11y/footer_link', [
+                'url' => accessibility_statement::url()->out(false),
+            ]));
         }
     }
 
@@ -82,11 +81,10 @@ class hook_callbacks {
         // The files of the resources that open in the preview, without leaving the course.
         if (file_preview::applies($PAGE) && ($files = file_preview::items($PAGE->course))) {
             $PAGE->requires->js_call_amd('local_epurea11y/file_preview', 'init');
-            $hook->add_html(\html_writer::tag(
-                'script',
-                json_encode(['files' => $files], JSON_HEX_TAG | JSON_HEX_AMP),
-                ['type' => 'application/json', 'id' => 'epure-file-preview-data']
-            ));
+            $hook->add_html($OUTPUT->render_from_template('local_epurea11y/page_data', [
+                'id' => 'epure-file-preview-data',
+                'json' => json_encode(['files' => $files], JSON_HEX_TAG | JSON_HEX_AMP),
+            ]));
         }
         // The text of the document of a resource shown in its page (a PDF embedded…): to read, and to hear read aloud.
         if (file_preview::enabled($PAGE) && $PAGE->pagetype === 'mod-resource-view' && $PAGE->cm) {
@@ -116,11 +114,10 @@ class hook_callbacks {
         ) {
             $hook->add_html($OUTPUT->render_from_template('local_epurea11y/edit_bar', $editmode));
             // The points of each activity: their data in the page, a course has many activities.
-            $hook->add_html(\html_writer::tag(
-                'script',
-                json_encode(['cms' => $editmode['cms']], JSON_HEX_TAG | JSON_HEX_AMP),
-                ['type' => 'application/json', 'id' => 'epure-course-accessibility-data']
-            ));
+            $hook->add_html($OUTPUT->render_from_template('local_epurea11y/page_data', [
+                'id' => 'epure-course-accessibility-data',
+                'json' => json_encode(['cms' => $editmode['cms']], JSON_HEX_TAG | JSON_HEX_AMP),
+            ]));
             $PAGE->requires->js_call_amd('local_epurea11y/course_accessibility', 'init');
         }
     }
