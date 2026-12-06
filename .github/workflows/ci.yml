@@ -45,14 +45,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Moodle 5.3, the oldest and newest PHP, PostgreSQL and MariaDB, and with the theme Épure.
+          # Moodle 5.3, the oldest and newest PHP, PostgreSQL and MariaDB.
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17' }
           - { branch: MOODLE_503_STABLE, php: '8.4', db: mariadb }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', epure: true }
+          # With other themes installed: Épure (its data taken, kept the same and given back: tests/sync_test.php,
+          # tests/behat/theme_epure.feature), and Boost Union, Moove and Edwiser RemUI as the theme of the site, where
+          # the scenarios of the plugin are run (Behat suite of the theme). RemUI is not public: its zip is taken from
+          # the secret REMUI_ZIP_URL, and its job is skipped without it.
+          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: epure }
+          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: boost_union }
+          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: moove }
+          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: remui }
 
     continue-on-error: ${{ matrix.experimental || false }}
 
-    name: ${{ matrix.branch }} — PHP ${{ matrix.php }} — ${{ matrix.db || 'pgsql' }}${{ matrix.epure && ' — with theme Épure' || '' }}
+    name: ${{ matrix.branch }} — PHP ${{ matrix.php }} — ${{ matrix.db || 'pgsql' }}${{ matrix.theme && format(' — theme {0}', matrix.theme) || '' }}
 
     steps:
       - name: Check out repository code
@@ -76,15 +83,39 @@ jobs:
           sudo locale-gen en_AU.UTF-8
           echo "NVM_DIR=$HOME/.nvm" >> $GITHUB_ENV
 
-      # The theme Épure, from its public repository, on the jobs that test the plugin beside it. Its own scenarios are
-      # left out: they are run in its repository.
-      - name: Add the theme Épure
-        if: ${{ matrix.epure }}
+      # The theme of the job, its own scenarios left out (they are run in its repository): Épure, Boost Union and Moove
+      # from their public repositories, at the branch of the version of Moodle (Moove has no branch for Moodle 5.3 yet:
+      # its main is for it); Edwiser RemUI, sold, from the zip of the secret REMUI_ZIP_URL (its directory, or those of
+      # the plugins it comes with, at the root of the zip), the job skipped without it.
+      - name: Add the theme ${{ matrix.theme }}
+        if: ${{ matrix.theme }}
+        env:
+          MOODLE_BRANCH: ${{ matrix.branch }}
+          REMUI_ZIP_URL: ${{ secrets.REMUI_ZIP_URL }}
         run: |
-          moodle-plugin-ci add-plugin --branch main ericfalcon/moodle-theme_epure
+          case "${{ matrix.theme }}" in
+            epure) moodle-plugin-ci add-plugin --branch main ericfalcon/moodle-theme_epure ;;
+            boost_union) moodle-plugin-ci add-plugin --branch "$MOODLE_BRANCH" moodle-an-hochschulen/moodle-theme_boost_union ;;
+            moove)
+              branch=$MOODLE_BRANCH
+              git ls-remote --exit-code --heads https://github.com/willianmano/moodle-theme_moove "$branch" >/dev/null || branch=main
+              moodle-plugin-ci add-plugin --branch "$branch" willianmano/moodle-theme_moove
+              ;;
+            remui)
+              if [ -z "$REMUI_ZIP_URL" ]; then
+                echo "::warning::No secret REMUI_ZIP_URL: the plugin is not tested with Edwiser RemUI."
+                echo "SKIP=1" >> "$GITHUB_ENV"
+                exit 0
+              fi
+              mkdir -p moodle-plugin-ci-plugins
+              curl -fsSL "$REMUI_ZIP_URL" -o "$RUNNER_TEMP/remui.zip"
+              unzip -q "$RUNNER_TEMP/remui.zip" -d moodle-plugin-ci-plugins
+              ;;
+          esac
           find moodle-plugin-ci-plugins -path '*/tests/behat/*.feature' -delete
 
       - name: Install Moodle and the plugin
+        if: ${{ env.SKIP != '1' }}
         run: |
           rm -rf ./repo/.git
           moodle-plugin-ci install --plugin ./repo --db-host=127.0.0.1
@@ -93,38 +124,41 @@ jobs:
           MOODLE_BRANCH: ${{ matrix.branch }}
 
       - name: PHP lint
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP != '1' }}
         run: moodle-plugin-ci phplint
 
       - name: Moodle code checker
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP != '1' }}
         run: moodle-plugin-ci phpcs --max-warnings 0
 
       - name: Moodle PHPDoc checker
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP != '1' }}
         run: moodle-plugin-ci phpdoc --max-warnings 0
 
       - name: Validating
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP != '1' }}
         run: moodle-plugin-ci validate
 
       - name: Check upgrade savepoints
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP != '1' }}
         run: moodle-plugin-ci savepoints
 
       - name: Mustache lint
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP != '1' }}
         run: moodle-plugin-ci mustache
 
       # The JavaScript built (amd/build) the same as its sources (amd/src), linted.
       - name: Grunt
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP != '1' }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
       - name: PHPUnit tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP != '1' }}
         run: moodle-plugin-ci phpunit --fail-on-warning
 
       - name: Behat tests
-        if: ${{ !cancelled() }}
-        run: moodle-plugin-ci behat --profile chrome --dump --tags '${{ matrix.epure && '@local_epurea11y' || '@local_epurea11y&&~@local_epurea11y_theme' }}'
+        if: ${{ !cancelled() && env.SKIP != '1' }}
+        run: >-
+          moodle-plugin-ci behat --profile chrome --dump
+          --suite ${{ (matrix.theme && matrix.theme != 'epure') && matrix.theme || 'default' }}
+          --tags '${{ matrix.theme == 'epure' && '@local_epurea11y' || '@local_epurea11y&&~@local_epurea11y_theme' }}'
