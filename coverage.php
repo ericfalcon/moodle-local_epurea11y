@@ -27,6 +27,11 @@
 // phpcs:ignore moodle.Files.RequireLogin.Missing -- The page holds nothing of the platform, to give to the auditors.
 require(__DIR__ . '/../../config.php');
 
+// Open to all, unless the site asks every visitor to log in.
+if (!empty($CFG->forcelogin)) {
+    require_login(null, false);
+}
+
 $model = optional_param('model', null, PARAM_ALPHA);
 $model = in_array($model, \local_epurea11y\accessibility_coverage::MODELS, true) ? $model : null;
 

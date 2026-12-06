@@ -1,84 +1,94 @@
-# Épure accessibilité – guide des cours (local_epurea11y)
+# Épure accessibility – course guide (local_epurea11y)
 
-Le guide « Accessibilité du cours » du thème [Épure](https://github.com/ericfalcon/moodle-theme_epure), en plugin local :
-il fonctionne avec n'importe quel thème (Boost, Classic, un thème maison…).
+[Version française](README.fr.md)
 
-## Fonctions
+The guide « Accessibility of the course » of the theme [Épure](https://github.com/ericfalcon/moodle-theme_epure), as a
+local plugin: it works with any theme (Boost, Classic, a theme of your own…).
 
-- **Guide du cours** : pour chaque cours, les points d'accessibilité à vérifier (sous-titres d'une vidéo, document
-  accessible, contrastes, langues…), ceux que Moodle détecte et ceux que l'enseignant confirme. Accessible depuis le menu
-  « Plus » du cours et depuis la barre du mode édition.
-- **Vérificateur des éditeurs** : pendant la saisie d'une ressource ou d'une activité, les problèmes du contenu
-  (image sans alternative, texte peu contrasté, lien vague, PDF non balisé, paquet SCORM…), avec leur correction.
-- **Scores et couverture** : le score d'accessibilité de chaque cours et son historique (Administration du site >
-  Rapports), la couverture du RGAA, de l'EN 301 549 et des WCAG, et la liste de contrôle d'un cours.
+## Features
 
-## Versions de Moodle
+- **Course guide**: for each course, the points of accessibility to check (subtitles of a video, accessible documents,
+  contrasts, languages…), those Moodle detects and those the teacher confirms. Reached from the « More » menu of the
+  course and from the bar of the editing mode.
+- **Content checker of the editors**: while a resource or an activity is written, the problems of its content (image
+  without a text alternative, text of low contrast, vague link, untagged PDF, SCORM package…), with their fix.
+- **Scores and coverage**: the accessibility score of each course and its history (Site administration > Reports), the
+  coverage of the RGAA, of the EN 301 549 and of the WCAG, and the checklist of a course.
 
-Une version du plugin par version de Moodle, chacune sur sa branche et dans sa release :
+## Requirements
 
-| Moodle | Branche              | Archive                                 |
-|--------|----------------------|-----------------------------------------|
-| 4.5    | `MOODLE_405_STABLE`  | `local_epurea11y-<version>-moodle405.zip` |
-| 5.0    | `MOODLE_500_STABLE`  | `local_epurea11y-<version>-moodle500.zip` |
-| 5.1    | `MOODLE_501_STABLE`  | `local_epurea11y-<version>-moodle501.zip` |
-| 5.2    | `MOODLE_502_STABLE`  | `local_epurea11y-<version>-moodle502.zip` |
-| 5.3    | `MOODLE_503_STABLE`  | `local_epurea11y-<version>-moodle503.zip` |
+One version of the plugin per version of Moodle, each on its branch and in its release:
 
-`main` est la branche de développement, testée sur toutes les versions. Une correction est publiée sur toutes les
-branches avec le même numéro de version : passer d'une version de Moodle à la suivante, avec l'archive du plugin qui lui
-correspond, ne revient jamais en arrière.
+| Moodle | Branch              | Archive                                   |
+|--------|---------------------|-------------------------------------------|
+| 4.5    | `MOODLE_405_STABLE` | `local_epurea11y-<version>-moodle405.zip` |
+| 5.0    | `MOODLE_500_STABLE` | `local_epurea11y-<version>-moodle500.zip` |
+| 5.1    | `MOODLE_501_STABLE` | `local_epurea11y-<version>-moodle501.zip` |
+| 5.2    | `MOODLE_502_STABLE` | `local_epurea11y-<version>-moodle502.zip` |
+| 5.3    | `MOODLE_503_STABLE` | `local_epurea11y-<version>-moodle503.zip` |
+
+`main` is the branch of development, tested on every version. A fix is released on every branch with the same version
+number, so that moving to the next version of Moodle, with the archive made for it, never goes back.
 
 ## Installation
 
-1. Décompresser l'archive dans `local/` : le dossier du plugin est `local/epurea11y`.
-2. Lancer la mise à jour (Administration du site > Notifications, ou `php admin/cli/upgrade.php`).
-3. Le guide est actif dès l'installation (Administration du site > Plugins > Plugins locaux > Épure accessibilité – guide des cours).
+1. Unzip the archive into `local/`: the directory of the plugin is `local/epurea11y`.
+2. Run the upgrade (Site administration > Notifications, or `php admin/cli/upgrade.php`).
+3. The guide is on as soon as it is installed (Site administration > Plugins > Local plugins > Épure accessibility –
+   course guide).
 
-Les droits : `local/epurea11y:useguide` (voir le guide), `local/epurea11y:confirm` (confirmer un point), donnés aux
-enseignants éditeurs ; `local/epurea11y:viewscores` (les scores de tous les cours), donné aux gestionnaires.
+Capabilities: `local/epurea11y:useguide` (see the guide) and `local/epurea11y:confirm` (confirm a point), given to
+editing teachers; `local/epurea11y:viewscores` (the scores of all the courses), given to managers.
 
-## Avec le thème Épure, sans perte de données
+The checklist and the coverage pages hold nothing of the site and are open to all, to be given in a training or to
+auditors; they ask to log in when the site forces it (`forcelogin`).
 
-Le plugin et le thème gardent les mêmes données (les points confirmés et les scores) dans leurs propres tables, recopiées
-de l'une à l'autre :
+## With the theme Épure, without any loss of data
 
-- **Épure était utilisé, le plugin est installé** : les données du thème sont copiées dans le plugin à l'installation.
-  Tant que le guide du thème est actif, c'est lui qui est affiché ; le plugin garde une copie à jour (à chaque
-  changement du réglage, et toutes les heures).
-- **Épure est désinstallé** : les dernières données du thème sont reprises par le plugin juste avant que Moodle
-  supprime ses tables (désinstallation depuis l'administration ou en ligne de commande).
-- **Le plugin était utilisé, Épure est installé** : les données du plugin sont données au thème dès son installation.
-- **Le plugin est désinstallé, Épure reste** : les données du plugin sont données au thème avant la suppression des
-  tables du plugin.
-- Passer du guide du thème à celui du plugin (ou l'inverse) en changeant le réglage du thème fusionne d'abord ce qui a
-  été fait de chaque côté.
+The plugin and the theme keep the same data (the points confirmed and the scores), each in its own tables, copied from
+one to the other. This is the only place where the plugin writes into the tables of another plugin
+(`theme_epure_a11ycheck` and `theme_epure_a11yscore`), and only when the theme is installed:
 
-Les points confirmés sont sauvegardés et restaurés avec le cours. Les scores ne le sont pas : ils sont recalculés à
-partir du contenu du cours restauré.
+- **Épure was used, the plugin is installed**: the data of the theme is copied into the plugin at its installation.
+  While the guide of the theme is on, it is the one shown; the plugin keeps an up-to-date copy (at each change of the
+  setting, and every hour).
+- **Épure is uninstalled**: its last data is taken by the plugin just before Moodle drops its tables (from the
+  administration or from the command line).
+- **The plugin was used, Épure is installed**: the data of the plugin is given to the theme as soon as it is installed.
+- **The plugin is uninstalled, Épure stays**: the data of the plugin is given to the theme before its tables are
+  dropped.
+- Turning from the guide of the theme to the guide of the plugin (or back) merges first what was done on each side.
 
-## Report des évolutions d'Épure
+The points confirmed are backed up and restored with the course. The scores are not: they are computed again from the
+content of the course restored.
 
-Le plugin suit le guide du thème : chaque jour, le workflow « Port from Épure » reprend les changements faits dans le
-thème depuis le commit de `tools/theme_epure.ref` (`tools/port_from_theme.py`, fusion à trois voies), reconstruit le
-JavaScript et les styles, et ouvre une pull request sur chaque branche avec le rapport des changements. Les conflits
-(là où le plugin a adapté le code du thème) y sont signalés, à régler à la main.
+## Privacy
 
-Pour que ces pull requests lancent les tests, ajouter au dépôt un secret `PORT_TOKEN` (jeton à accès fin sur ce dépôt :
-Contents et Pull requests en lecture et écriture).
+The plugin stores, for each point confirmed, the user who confirmed it (Privacy API: export and deletion). The scores
+of the courses hold no personal data.
 
-## Publier une version
+## Porting the changes of Épure
 
-1. Sur chaque branche `MOODLE_xxx_STABLE` : `version.php` (`version` et `release`) et une section `## <release>` dans
+The plugin follows the guide of the theme: every day, the workflow « Port from Épure » takes the changes made in the
+theme since the commit of `tools/theme_epure.ref` (`tools/port_from_theme.py`, a three-way merge), builds the
+JavaScript and the styles again, and opens a pull request on each branch with the report of the changes. The conflicts
+(where the plugin adapted the code of the theme) are listed there, to settle by hand.
+
+For these pull requests to run the tests, add to the repository a secret `PORT_TOKEN` (a fine-grained token of this
+repository, with Contents and Pull requests in read and write).
+
+## Releasing
+
+1. On each branch `MOODLE_xxx_STABLE`: `version.php` (`version` and `release`) and a section `## <release>` in
    `CHANGES.md`.
-2. Pousser le tag `v<release>-moodle<xxx>` (par exemple `v1.0.0-moodle405`) sur la branche, ou lancer le workflow
-   « Release » sur la branche : l'archive et la release GitHub sont créées.
+2. Push the tag `v<release>-moodle<xxx>` (for example `v1.0.0-moodle405`) on the branch, or run the workflow « Release »
+   on the branch: the archive and the GitHub release are created.
 
 ## Tests
 
-Le workflow « Moodle plugin CI » vérifie le code (phpcs, phpdoc, mustache, grunt) et lance PHPUnit et Behat sur chaque
-version de Moodle supportée, avec PostgreSQL et MariaDB, et avec le thème Épure installé à côté.
+The workflow « Moodle plugin CI » checks the code (phpcs, phpdoc, mustache, grunt) and runs PHPUnit and Behat on each
+supported version of Moodle, with PostgreSQL and MariaDB, and with the theme Épure installed beside the plugin.
 
 ## Licence
 
-GNU GPL v3 ou ultérieure (voir `LICENSE`), comme tout plugin Moodle. © 2026 Eric Falcon.
+GNU GPL v3 or later (see `LICENSE`), as every Moodle plugin. © 2026 Eric Falcon.
