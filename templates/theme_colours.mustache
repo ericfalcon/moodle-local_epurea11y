@@ -1,0 +1,113 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_epurea11y/theme_colours
+
+    The colours of the settings of a theme, with their use, their contrast and, under 4.5:1, the closest colour of the
+    same hue that reaches it: to copy, and to set in the settings of the theme. The colour is always written beside its
+    swatch: the swatch alone would tell nothing to those who do not see it.
+
+    Example context (json):
+    {
+        "url": "#",
+        "themes": [{"name": "moove", "label": "Moove", "selected": true}, {"name": "boost", "label": "Boost", "selected": false}],
+        "themename": "Moove", "epure": false, "hasrows": true, "failing": 1,
+        "rows": [
+            {"key": "c0", "name": "brandcolor", "colour": "#F98012", "use": "Links and buttons, on white and under white text",
+                "against": "#FFFFFF", "ratio": "2.58", "ok": false, "suggestion": "#B05400", "suggestionratio": "4.51",
+                "settingsurl": "#"},
+            {"key": "c1", "name": "navbartextcolor", "colour": "#1D2125", "use": "Text, on navbarcolor",
+                "against": "#FFFFFF", "ratio": "16.0", "ok": true, "suggestion": null, "suggestionratio": "16.0",
+                "settingsurl": null}
+        ]
+    }
+}}
+<div class="epure-themecolours">
+    <form method="get" action="{{url}}" class="d-flex flex-wrap align-items-end mb-3">
+        <div class="mr-2 me-2">
+            <label for="epure-themecolours-theme">{{#str}}themecolours_theme, local_epurea11y{{/str}}</label>
+            <select class="custom-select form-select" id="epure-themecolours-theme" name="theme">
+                {{#themes}}
+                <option value="{{name}}"{{#selected}} selected{{/selected}}>{{label}}</option>
+                {{/themes}}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">{{#str}}themecolours_show, local_epurea11y{{/str}}</button>
+    </form>
+    <p>{{#str}}themecolours_intro, local_epurea11y, {{themename}}{{/str}}</p>
+    {{#epure}}
+    <div class="alert alert-info">{{#str}}themecolours_epure, local_epurea11y{{/str}}</div>
+    {{/epure}}
+    {{^epure}}
+    {{^hasrows}}
+    <div class="alert alert-info">{{#str}}themecolours_none, local_epurea11y, {{themename}}{{/str}}</div>
+    {{/hasrows}}
+    {{#hasrows}}
+    <p class="epure-themecolours-summary" role="status">
+        {{#failing}}{{#str}}themecolours_failing, local_epurea11y, {{failing}}{{/str}}{{/failing}}
+        {{^failing}}{{#str}}themecolours_allok, local_epurea11y{{/str}}{{/failing}}
+    </p>
+    <table class="table generaltable">
+        <caption class="visually-hidden sr-only">{{#str}}themecolours_caption, local_epurea11y, {{themename}}{{/str}}</caption>
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}themecolours_setting, local_epurea11y{{/str}}</th>
+                <th scope="col">{{#str}}themecolours_colour, local_epurea11y{{/str}}</th>
+                <th scope="col">{{#str}}themecolours_use, local_epurea11y{{/str}}</th>
+                <th scope="col">{{#str}}themecolours_contrast, local_epurea11y{{/str}}</th>
+                <th scope="col">{{#str}}themecolours_suggestion, local_epurea11y{{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#rows}}
+            <tr>
+                <th scope="row"><code>{{name}}</code></th>
+                <td><span class="epure-themecolours-swatch" style="background-color: {{colour}};" aria-hidden="true"></span> <code>{{colour}}</code></td>
+                <td>{{use}}</td>
+                <td>
+                    <span class="epure-themecolours-sample" style="color: {{colour}}; background-color: {{against}};" aria-hidden="true">Aa</span>
+                    {{#ok}}{{#str}}themecolours_ratio_ok, local_epurea11y, {{ratio}}{{/str}}{{/ok}}
+                    {{^ok}}<strong>{{#str}}themecolours_ratio_low, local_epurea11y, {{ratio}}{{/str}}</strong>{{/ok}}
+                </td>
+                <td>
+                    {{#suggestion}}
+                    <span class="epure-themecolours-swatch" style="background-color: {{suggestion}};" aria-hidden="true"></span>
+                    <code id="epure-themecolours-{{uniqid}}-{{key}}">{{suggestion}}</code>
+                    ({{#str}}themecolours_ratio_ok, local_epurea11y, {{suggestionratio}}{{/str}})
+                    <div class="mt-1">
+                        <button type="button" class="btn btn-sm btn-secondary" data-action="copytoclipboard"
+                            data-clipboard-target="#epure-themecolours-{{uniqid}}-{{key}}"
+                            data-clipboard-success-message="{{#str}}themecolours_copied, local_epurea11y, {{suggestion}}{{/str}}">
+                            {{#str}}themecolours_copy, local_epurea11y, {{suggestion}}{{/str}}
+                        </button>
+                        {{#settingsurl}}
+                        <a class="btn btn-sm btn-link" href="{{settingsurl}}">{{#str}}themecolours_settings, local_epurea11y{{/str}}</a>
+                        {{/settingsurl}}
+                    </div>
+                    {{/suggestion}}
+                    {{^suggestion}}<span aria-hidden="true">–</span><span class="visually-hidden sr-only">{{#str}}themecolours_nosuggestion, local_epurea11y{{/str}}</span>{{/suggestion}}
+                </td>
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+    {{/hasrows}}
+    {{/epure}}
+</div>
+{{#js}}
+    require(['core/copy_to_clipboard']);
+{{/js}}
