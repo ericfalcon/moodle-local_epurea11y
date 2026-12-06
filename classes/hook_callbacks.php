@@ -78,6 +78,22 @@ class hook_callbacks {
             return;
         }
 
+        // The settings page of a theme: the contrast of each colour checked as it is chosen, with a suggestion.
+        if (
+            str_starts_with((string) $PAGE->pagetype, 'admin-setting-') && str_contains((string) $PAGE->pagetype, 'theme')
+                && has_capability('moodle/site:config', \context_system::instance())
+        ) {
+            $fields = [];
+            foreach (array_keys(theme_colours::themes()) as $theme) {
+                if ($theme !== 'epure') {
+                    $fields = array_merge($fields, theme_colours::fields($theme));
+                }
+            }
+            if ($fields) {
+                $PAGE->requires->js_call_amd('local_epurea11y/theme_colours', 'init', [$fields]);
+            }
+        }
+
         // The files of the resources that open in the preview, without leaving the course.
         if (file_preview::applies($PAGE) && ($files = file_preview::items($PAGE->course))) {
             $PAGE->requires->js_call_amd('local_epurea11y/file_preview', 'init');
