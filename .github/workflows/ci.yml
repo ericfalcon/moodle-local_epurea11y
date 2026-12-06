@@ -119,7 +119,10 @@ jobs:
               fi
               ;;
           esac
-          find moodle-plugin-ci-plugins -path '*/tests/behat/*.feature' -delete
+          # Nothing to add for the Classic of Moodle.
+          if [ -d moodle-plugin-ci-plugins ]; then
+            find moodle-plugin-ci-plugins -path '*/tests/behat/*.feature' -delete
+          fi
 
       - name: Install Moodle and the plugin
         run: |
