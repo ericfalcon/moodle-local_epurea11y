@@ -22,6 +22,12 @@ il fonctionne avec n'importe quel thème (Boost, Classic, un thème maison…).
 - **Aperçu des fichiers** : les fichiers des ressources d'un cours s'ouvrent dans une fenêtre sur la page du cours, avec
   les fichiers précédent et suivant ; le texte d'un document Word, OpenDocument, PDF ou tableur est affiché à côté
   (version texte), lu sur le serveur. Désactivable (réglage « Aperçu des fichiers »).
+- **Couleurs du thème** : les couleurs choisies dans les réglages du thème du site (ou de tout thème installé), et dans
+  le SCSS qui y est écrit, avec leur contraste (Administration du site > Présentation > Thèmes > Couleurs du thème).
+  Sous 4,5:1 (WCAG 1.4.3), la couleur de même teinte la plus proche qui l'atteint est suggérée, à copier. Sur la page
+  des réglages d'un thème, le contraste de chaque couleur est indiqué pendant sa saisie, avec un bouton pour utiliser la
+  suggestion ; rien ne change avant l'enregistrement des réglages. L'usage d'une couleur est déduit de son nom : texte
+  (sur le fond du même nom, sinon sur blanc), fond (sous un texte blanc ou foncé) ou marque (liens et boutons, sur blanc).
 
 ## Versions de Moodle
 

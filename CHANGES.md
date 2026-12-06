@@ -9,6 +9,8 @@
 - The accessibility statement, filled in step by step from a model, with its mention and a link at the foot of every
   page (one statement per company with IOMAD).
 - The preview of the files of a course, with the text version of Word, OpenDocument, PDF and spreadsheet documents.
+- The colours of the theme checked against a contrast of 4.5:1, with the closest colour that reaches it suggested, in a
+  report and live on the settings page of the theme.
 - Moves to and from the theme Épure without any loss: the confirmations and the scores are copied from the theme at the
   installation, kept the same while both are installed, taken back before the theme is uninstalled, and given to the
   theme when the plugin is uninstalled. The accessibility statement too, field by field. Only one of the theme and the
