@@ -132,4 +132,106 @@ class colour {
         $lb = self::luminance($b);
         return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
     }
+
+    /**
+     * Converts a #RRGGBB colour to its hue, saturation and lightness.
+     *
+     * @param string $hex Normalised colour.
+     * @return float[] Hue (0..360), saturation and lightness (0..1).
+     */
+    public static function to_hsl(string $hex): array {
+        [$r, $g, $b] = array_map(fn($c) => $c / 255, self::to_rgb($hex));
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $l = ($max + $min) / 2;
+        if ($max == $min) {
+            return [0.0, 0.0, $l];
+        }
+        $d = $max - $min;
+        $s = $l > 0.5 ? $d / (2 - $max - $min) : $d / ($max + $min);
+        if ($max == $r) {
+            $h = ($g - $b) / $d + ($g < $b ? 6 : 0);
+        } else if ($max == $g) {
+            $h = ($b - $r) / $d + 2;
+        } else {
+            $h = ($r - $g) / $d + 4;
+        }
+        return [$h * 60, $s, $l];
+    }
+
+    /**
+     * Converts a hue, a saturation and a lightness to a #RRGGBB colour.
+     *
+     * @param float $h Hue (0..360).
+     * @param float $s Saturation (0..1).
+     * @param float $l Lightness (0..1).
+     * @return string
+     */
+    public static function from_hsl(float $h, float $s, float $l): string {
+        $c = (1 - abs(2 * $l - 1)) * $s;
+        $x = $c * (1 - abs(fmod($h / 60, 2) - 1));
+        $m = $l - $c / 2;
+        $sector = (int) floor($h / 60) % 6;
+        $rgb = [[$c, $x, 0], [$x, $c, 0], [0, $c, $x], [0, $x, $c], [$x, 0, $c], [$c, 0, $x]][$sector];
+        return self::to_hex(array_map(fn($v) => ($v + $m) * 255, $rgb));
+    }
+
+    /**
+     * The closest colour of the same hue that reaches a contrast with another: darker against a lighter colour, lighter
+     * against a darker one, only its lightness changed.
+     *
+     * @param string $hex Normalised colour to change.
+     * @param string $against Normalised colour it must stand out from.
+     * @param float $minimum Ratio to reach.
+     * @return string The colour itself when it already reaches the ratio.
+     */
+    public static function readable(string $hex, string $against, float $minimum = self::AA_TEXT): string {
+        if (self::contrast($hex, $against) >= $minimum) {
+            return $hex;
+        }
+        [$h, $s, $l] = self::to_hsl($hex);
+        $darker = self::luminance($against) >= self::luminance($hex);
+        $end = $darker ? 0.0 : 1.0;
+        if (self::contrast(self::from_hsl($h, $s, $end), $against) < $minimum) {
+            // Even the darkest (or the lightest) of this hue is not enough: the other way, then black or white.
+            $other = self::readable_towards($h, $s, $l, $darker ? 1.0 : 0.0, $against, $minimum);
+            return $other ?? ($darker ? '#000000' : '#FFFFFF');
+        }
+        return self::readable_towards($h, $s, $l, $end, $against, $minimum);
+    }
+
+    /**
+     * The lightness between the colour and an end that is the closest to the colour and reaches the ratio.
+     *
+     * @param float $h Hue.
+     * @param float $s Saturation.
+     * @param float $from Lightness of the colour.
+     * @param float $to Lightness of the end (0 or 1).
+     * @param string $against Colour to stand out from.
+     * @param float $minimum Ratio to reach.
+     * @return string|null Null when the end itself does not reach it.
+     */
+    protected static function readable_towards(
+        float $h,
+        float $s,
+        float $from,
+        float $to,
+        string $against,
+        float $minimum
+    ): ?string {
+        if (self::contrast(self::from_hsl($h, $s, $to), $against) < $minimum) {
+            return null;
+        }
+        $near = $from;
+        $far = $to;
+        for ($i = 0; $i < 30; $i++) {
+            $middle = ($near + $far) / 2;
+            if (self::contrast(self::from_hsl($h, $s, $middle), $against) >= $minimum) {
+                $far = $middle;
+            } else {
+                $near = $middle;
+            }
+        }
+        return self::from_hsl($h, $s, $far);
+    }
 }
