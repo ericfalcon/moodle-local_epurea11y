@@ -26,6 +26,11 @@
 // phpcs:ignore moodle.Files.RequireLogin.Missing -- The reminder holds nothing of the platform, to give in a training.
 require(__DIR__ . '/../../config.php');
 
+// Open to all, unless the site asks every visitor to log in.
+if (!empty($CFG->forcelogin)) {
+    require_login(null, false);
+}
+
 $courseid = optional_param('course', 0, PARAM_INT);
 
 $PAGE->set_context(context_system::instance());
