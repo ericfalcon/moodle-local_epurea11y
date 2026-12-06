@@ -1,6 +1,7 @@
 /**
  * Styles of local_epurea11y: the guide « Accessibility of the course », its line and its points in edit mode, the check
- * of the editors, the reminder, the page « What is covered » and the scores of the courses. Each state says itself in
+ * of the editors, the reminder, the page « What is covered », the scores of the courses, the accessibility statement and
+ * the preview of the files. Each state says itself in
  * words: the colours only repeat it.
  *
  * Built by tools/build_styles.py from the SCSS of the theme Épure: do not change by hand, but the end of the file.
@@ -1236,4 +1237,10 @@ html.epure-preview-open {
    there too, so that the point focused or scrolled to is never hidden under it (WCAG 2.4.11). */
 #page:has(.epure-a11yguide-save) {
     scroll-padding-bottom: 5rem;
+}
+
+/* The links of the plugin underlined, whatever the theme: some themes (Moove) take the underline away, and a link told
+   from its text by its colour only is missed by those who do not see the colours (WCAG 1.4.1). */
+:where([class^="epure-"], [class*=" epure-"]) a:not(.btn):not(.nav-link):not(.dropdown-item) {
+    text-decoration: underline;
 }
