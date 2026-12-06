@@ -36,6 +36,7 @@ class a11y_statement_form extends \moodleform {
      * Form definition.
      */
     protected function definition() {
+        global $OUTPUT;
         $mform = $this->_form;
         $step = (int) $this->_customdata['step'];
         $keys = array_keys(accessibility_statement::STEPS);
@@ -48,19 +49,19 @@ class a11y_statement_form extends \moodleform {
         $mform->setType('step', PARAM_INT);
         $mform->addElement('hidden', 'companyid', $companyid);
         $mform->setType('companyid', PARAM_INT);
-        $mform->addElement('html', \html_writer::div(
-            accessibility_statement::string('a11ywizard_' . $key . '_intro'),
-            'epure-a11ywizard-intro'
-        ));
+        $mform->addElement('html', $OUTPUT->render_from_template('local_epurea11y/statement_form_note', [
+            'text' => accessibility_statement::string('a11ywizard_' . $key . '_intro'),
+            'info' => false,
+        ]));
 
         if ($key === 'status') {
             // The rate of the audit, as a reminder: the status comes from it, the plugin does not compute it.
             $rate = trim((string) ($config->a11yrate ?? ''));
-            $mform->addElement('html', \html_writer::div(
-                $rate === '' ? accessibility_statement::string('a11ywizard_norate')
+            $mform->addElement('html', $OUTPUT->render_from_template('local_epurea11y/statement_form_note', [
+                'text' => $rate === '' ? accessibility_statement::string('a11ywizard_norate')
                     : get_string('a11ywizard_rate', 'local_epurea11y', s($rate)),
-                'alert alert-info'
-            ));
+                'info' => true,
+            ]));
         }
 
         foreach (accessibility_statement::STEPS[$key] as $name) {

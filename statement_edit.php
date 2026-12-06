@@ -79,36 +79,32 @@ if ($data = $form->get_data()) {
 }
 
 // The steps, each a link to it, the current one marked.
-$items = '';
+$steps = [];
 foreach ($keys as $i => $key) {
-    $title = get_string('a11ywizard_' . $key, 'local_epurea11y');
-    $items .= html_writer::tag('li', $i + 1 === $step
-        ? html_writer::span($title, '', ['aria-current' => 'step'])
-        : html_writer::link(accessibility_statement::edit_url($i + 1, $companyid), $title));
+    $steps[] = [
+        'title' => get_string('a11ywizard_' . $key, 'local_epurea11y'),
+        'url' => accessibility_statement::edit_url($i + 1, $companyid)->out(false),
+        'current' => $i + 1 === $step,
+    ];
 }
 
 echo $OUTPUT->header();
 $heading = $companyid ? get_string('a11ywizard_company', 'local_epurea11y', format_string(iomad::company($companyid)->name))
     : get_string('a11ywizard', 'local_epurea11y');
 echo $OUTPUT->heading($heading);
-echo html_writer::tag('ol', $items, ['class' => 'epure-a11ywizard-steps']);
-// The model of the statement, from the country of the site.
-echo html_writer::tag('p', accessibility_statement::model_note(), ['class' => 'epure-a11ywizard-model']);
-if ($companyid) {
+echo $OUTPUT->render_from_template('local_epurea11y/statement_wizard', [
+    'steps' => $steps,
+    // The model of the statement, from the country of the site.
+    'modelnote' => accessibility_statement::model_note(),
     // Until it is published, the users of the company see the statement of the platform.
-    echo html_writer::tag('p', get_string('a11ywizard_company_note', 'local_epurea11y'), ['class' => 'epure-a11ywizard-model']);
-}
-echo $OUTPUT->heading(get_string('a11ywizard_step', 'local_epurea11y', (object) [
-    'step' => $step,
-    'total' => $total,
-    'title' => get_string('a11ywizard_' . $keys[$step - 1], 'local_epurea11y'),
-]), 3);
-$form->display();
-echo html_writer::div(
-    html_writer::link(
-        accessibility_statement::url(accessibility_statement::status($companyid) !== null ? $companyid : 0),
-        get_string('a11ywizard_view', 'local_epurea11y')
-    ),
-    'epure-a11ywizard-view'
-);
+    'companynote' => (bool) $companyid,
+    'stepheading' => get_string('a11ywizard_step', 'local_epurea11y', (object) [
+        'step' => $step,
+        'total' => $total,
+        'title' => get_string('a11ywizard_' . $keys[$step - 1], 'local_epurea11y'),
+    ]),
+    'form' => $form->render(),
+    'viewurl' => accessibility_statement::url(accessibility_statement::status($companyid) !== null ? $companyid : 0)
+        ->out(false),
+]);
 echo $OUTPUT->footer();

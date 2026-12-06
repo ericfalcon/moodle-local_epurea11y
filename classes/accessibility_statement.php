@@ -348,11 +348,11 @@ class accessibility_statement {
      * @return string HTML.
      */
     public static function default_contact(): string {
-        global $CFG;
-        if (!empty($CFG->supportemail)) {
-            return \html_writer::link('mailto:' . $CFG->supportemail, s($CFG->supportemail));
-        }
-        $url = new \moodle_url('/user/contactsitesupport.php');
-        return \html_writer::link($url, get_string('contactsitesupport', 'admin'));
+        global $CFG, $OUTPUT;
+        $link = !empty($CFG->supportemail)
+            ? ['url' => 'mailto:' . $CFG->supportemail, 'label' => $CFG->supportemail]
+            : ['url' => (new \moodle_url('/user/contactsitesupport.php'))->out(false),
+                'label' => get_string('contactsitesupport', 'admin')];
+        return $OUTPUT->render_from_template('local_epurea11y/link', $link);
     }
 }
