@@ -68,7 +68,9 @@ jobs:
           # Moove has no version for Moodle 5.3 yet: its main branch is tried, without blocking the merge.
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: moove, experimental: true }
           - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: pimenko }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: classic }
+          # Classic is a plugin from Moodle 5.3 (moodlehq/moodle-theme_classic), at its first version: Behat cannot click
+          # in its pages, those of Moodle as well. It is tried, without blocking the merge.
+          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', theme: classic, experimental: true }
 
     continue-on-error: ${{ matrix.experimental || false }}
 
