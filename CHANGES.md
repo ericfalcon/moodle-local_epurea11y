@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.2 (2026-12-07)
+
+- Published for each version of Moodle, 4.5 to 5.3, with a version number of its own, rising with the version of
+  Moodle. No change in the code.
+
 ## 1.0.1 (2026-12-07)
 
 - The previous and next buttons of the file preview show their action above the name of the file with every theme:
