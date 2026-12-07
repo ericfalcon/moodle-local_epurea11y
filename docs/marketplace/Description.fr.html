@@ -1,0 +1,61 @@
+<h4>L'accessibilité pour tous les thèmes Moodle</h4>
+<p>Épure accessibilité apporte les outils d'accessibilité du thème Épure à <strong>n'importe quel thème</strong> (Boost, Boost Union, Moove, Pimenko, Classic ou le vôtre). Il aide les enseignants à rendre leurs cours accessibles, les administrateurs à publier la déclaration d'accessibilité, et il vérifie les couleurs du thème. Il couvre <strong>Moodle 4.5 LTS à 5.3</strong>, avec un paquet par version.</p>
+<h4>Un guide « Accessibilité du cours » pour les enseignants</h4>
+<p>Chaque cours a son guide, ouvert depuis le menu « Plus » du cours et depuis un bandeau au-dessus du contenu en mode édition. Le guide lit chaque partie du cours et liste ce qu'il faut corriger et ce qu'il faut confirmer :</p>
+<ul>
+<li>une image sans alternative textuelle, ou une image décorative qui n'est pas indiquée comme telle ;</li>
+<li>un texte trop pâle sur son fond (contraste sous 4,5:1) ;</li>
+<li>un lien qui ne dit rien (« cliquez ici », « en savoir plus ») ou une adresse brute ;</li>
+<li>des niveaux de titres sautés, un tableau sans ligne d'en-tête, un cadre intégré sans titre ;</li>
+<li>la langue d'un passage qui n'est pas indiquée ;</li>
+<li>un PDF non balisé, un document bureautique sans titre ou sans en-tête de tableau, un paquet SCORM ou IMS ;</li>
+<li>un contenu H5P ou une vidéo sans sous-titres, un test sans temps supplémentaire pour ceux qui en ont besoin.</li>
+</ul>
+<p>Chaque point a sa gravité (bloquant, important, mineur) et sa correction. Beaucoup de corrections se font <strong>directement dans le guide</strong> : écrire les alternatives manquantes, indiquer les images décoratives, renommer une section ou une activité, retirer une couleur mal contrastée. Ce que Moodle ne peut pas juger seul (justesse des sous-titres, clarté des consignes) se confirme d'une case à cocher, avec qui et quand.</p>
+<p>Le cours reçoit un <strong>score sur 100 %</strong>, et chaque activité affiche ses points à côté de son nom en mode édition. Les confirmations sont partagées avec les autres enseignants du cours, et elles sont conservées dans les sauvegardes et restaurations du cours. Deux capacités règlent qui utilise le guide et qui confirme.</p>
+<h4>Un vérificateur de contenu pendant la rédaction</h4>
+<p>Quand un enseignant enregistre une page, une étiquette, un message de forum ou tout autre texte, les erreurs courantes sont d'abord vérifiées. S'il y en a, une courte fenêtre les liste avec leur correction et propose de corriger ou d'enregistrer quand même. Le vérificateur ne signale jamais ce qui est correct : un lien court clair dans sa phrase, une image décorative ou un tableau de mise en page sont acceptés.</p>
+<h4>Scores et couverture pour les référents accessibilité</h4>
+<ul>
+<li><strong>Le score d'accessibilité de chaque cours</strong>, recalculé en arrière-plan après chaque modification et chaque semaine la nuit, avec son historique semaine par semaine.</li>
+<li>Les cours et les catégories aux scores les plus bas viennent en premier, pour savoir par où commencer. Le rapport s'exporte (CSV, Excel, ODS…).</li>
+<li>Une alerte quand le calcul ou le cron ne tourne pas.</li>
+<li><strong>La couverture du RGAA, de l'EN 301 549 et des WCAG 2.2</strong> : pour chaque critère, qui y répond sur la plateforme (le thème, le plugin, les auteurs des contenus ou Moodle).</li>
+<li>Un mémo à imprimer « Rendre mes cours accessibles » pour les enseignants.</li>
+</ul>
+<h4>Une déclaration d'accessibilité guidée</h4>
+<ul>
+<li><strong>Un assistant en cinq étapes</strong>, à partir d'un modèle : qui publie la déclaration, l'audit, le taux et l'état de conformité, les contenus non accessibles et leurs dérogations, le retour d'information et le contact.</li>
+<li>Publiée sur sa propre page, prête à imprimer, avec les mesures prises par le plugin déjà rédigées.</li>
+<li><strong>Une mention en pied de chaque page</strong>, par exemple « Accessibilité : partiellement conforme », avec un lien vers la déclaration, comme le demandent la loi française (RGAA) et la directive européenne sur l'accessibilité des sites web.</li>
+<li>Tant qu'aucun état n'est choisi, la déclaration indique qu'elle n'est pas encore publiée et aucune mention n'est affichée.</li>
+<li>Avec IOMAD, <strong>chaque entreprise a sa propre déclaration</strong>.</li>
+</ul>
+<h4>Un aperçu des fichiers des cours, avec une version texte</h4>
+<ul>
+<li>Les fichiers s'ouvrent dans une fenêtre sur la page du cours, avec le fichier précédent et le suivant, l'ouverture dans un onglet et le téléchargement. Tout fonctionne au clavier.</li>
+<li><strong>Pour les documents Word, OpenDocument, PDF et tableurs, une version texte est affichée</strong>, avec ses titres, listes et tableaux. Elle est lue sur le serveur, pour un lecteur d'écran, la synthèse vocale, une police agrandie ou les couleurs choisies par l'apprenant.</li>
+<li>L'aperçu se désactive par un réglage.</li>
+</ul>
+<h4>Les couleurs du thème vérifiées à 4,5:1</h4>
+<ul>
+<li>Un rapport liste chaque couleur des réglages du thème, y compris celles écrites dans son SCSS, avec son usage et son contraste.</li>
+<li>Quand une couleur est sous 4,5:1 (WCAG 1.4.3), la couleur la plus proche de même teinte qui atteint ce seuil est proposée, avec un bouton pour la copier.</li>
+<li><strong>Sur la page des réglages du thème, le contraste s'affiche en direct</strong> sous chaque champ de couleur pendant qu'on la choisit, avec un bouton « Utiliser » pour appliquer la suggestion.</li>
+</ul>
+<h4>Compatible avec le thème Épure, sans perte de données</h4>
+<p>Plugin et thème Épure s'installent ensemble ; on passe de l'un à l'autre dans les deux sens :</p>
+<ul>
+<li>À l'installation, le plugin copie les confirmations, les scores et la déclaration d'accessibilité depuis le thème.</li>
+<li>Tant que les deux sont installés, ils restent identiques, champ par champ.</li>
+<li>Avant la désinstallation du thème, le plugin reprend ces données. À la désinstallation du plugin, il les rend au thème.</li>
+<li>Un seul des deux affiche la déclaration et l'aperçu des fichiers, jamais les deux.</li>
+</ul>
+<h4>Installation et prérequis</h4>
+<ul>
+<li>Moodle 4.5, 5.0, 5.1, 5.2 ou 5.3 : installez le paquet de votre version.</li>
+<li>PHP 8.1 à 8.4 ; PostgreSQL, MariaDB ou MySQL.</li>
+<li>Aucun service externe : aucune donnée ne quitte votre site. Les documents sont lus sur votre serveur, et le plugin implémente l'API Privacy.</li>
+<li>Les réglages sont dans <em>Administration du site &gt; Plugins &gt; Plugins locaux &gt; Épure accessibilité</em>. Le rapport des couleurs est dans <em>Présentation</em>, et les scores sont dans <em>Rapports</em>.</li>
+<li>Français et anglais inclus.</li>
+</ul>

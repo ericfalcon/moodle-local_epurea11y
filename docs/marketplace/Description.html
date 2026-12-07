@@ -1,0 +1,64 @@
+<h4>Accessibility for any Moodle theme</h4>
+<p>Épure accessibility brings the accessibility tools of the Épure theme to <strong>any theme</strong>: Boost, Boost Union, Moove, Pimenko, Classic or your own. You do not need to change your theme. It helps teachers make their courses accessible, helps administrators publish an accessibility statement, and checks the colours of the theme. It covers <strong>Moodle 4.5 LTS to 5.3</strong>, with one package for each version.</p>
+<h4>A guide « Accessibility of the course » for teachers</h4>
+<p>Each course gets its own guide, open from the « More » menu of the course and from a bar above the content in editing mode. The guide reads every part of the course and lists what to fix and what to confirm:</p>
+<ul>
+<li>an image without a text alternative, or a decorative image that is not marked as such;</li>
+<li>text that is too pale for its background (under 4.5:1);</li>
+<li>a link that says nothing (« click here », « read more »), or a bare address;</li>
+<li>skipped headings, a table without a header row, an embedded frame without a title;</li>
+<li>the language of a passage that is not given;</li>
+<li>an untagged PDF, an office document without a title or a table header, a SCORM or IMS package;</li>
+<li>an H5P content or a video without captions, and a quiz without extra time for the learners who need it.</li>
+</ul>
+<p>Each point comes with its severity (blocking, serious, minor) and a plain explanation of the fix. Many fixes are made <strong>right in the guide</strong>: you write the missing text alternatives, mark decorative images, rename a section or an activity, or take away a colour that lacks contrast. Moodle cannot judge some points by itself, such as whether captions are accurate or instructions are clear. You confirm those with a tick, and the guide records who confirmed them and when.</p>
+<p>The course gets a <strong>score out of 100 %</strong>, and each activity shows its points beside its name in editing mode. The confirmations are shared with the other teachers of the course and are kept in course backups and restores. Two capabilities control who uses the guide and who confirms.</p>
+<h4>A content checker while writing</h4>
+<p>When a teacher saves a page, a label, a forum post or any other text, the common mistakes are checked first. If there are any, a short dialogue lists them with their fix and offers two choices: fix them now or save anyway. The checker never flags what is right. A short link that is clear in its sentence, a decorative image or a layout table are accepted.</p>
+<h4>Scores and coverage for the accessibility leads</h4>
+<ul>
+<li><strong>The accessibility score of each course</strong>, recomputed in the background after every change and each week at night. The history runs week by week.</li>
+<li>The courses and categories with the lowest scores come first, so you know where to start. The report can be exported (CSV, Excel, ODS…).</li>
+<li>A check on the computing itself: courses read, courses waiting, and a warning when the cron does not run.</li>
+<li><strong>The coverage of the RGAA, the EN 301 549 and the WCAG 2.2</strong>: for each criterion, who answers it on the platform (the theme, the plugin, the authors of the content or Moodle).</li>
+<li>A printable checklist « Making my courses accessible » for the teachers.</li>
+</ul>
+<h4>A guided accessibility statement</h4>
+<ul>
+<li><strong>A wizard in five steps</strong>, from a model: who publishes the statement, the audit, the compliance rate and status, the content that is not accessible and its exemptions, and the feedback and contact.</li>
+<li>It is published on a page of its own, ready to print. The statement lists the measures the plugin takes, so you do not write them yourself.</li>
+<li><strong>A mention at the foot of every page</strong>, « Accessibility: partially compliant » for instance, with a link to the statement. This meets French law (RGAA) and the European directive on the accessibility of websites.</li>
+<li>Until a status is chosen, the statement says it is not yet published and no mention is shown.</li>
+<li>With IOMAD, <strong>each company has its own statement</strong>.</li>
+</ul>
+<h4>A preview of course files, with a text version</h4>
+<ul>
+<li>The files of a course open in a window on the course page, so learners do not leave the course. They can move to the previous or the next file, open it in a new tab or download it. Everything works with the keyboard.</li>
+<li><strong>For Word, OpenDocument, PDF and spreadsheet files, a text version is shown</strong>, with its headings, lists and tables. It is read on the server, so a screen reader, text to speech, a larger font or the learner's own colours can be used.</li>
+<li>The preview can be turned off with one setting.</li>
+</ul>
+<h4>The colours of the theme checked against 4.5:1</h4>
+<ul>
+<li>A report lists every colour of the theme settings, including the colours written in its SCSS. It shows what each colour is used for and its contrast.</li>
+<li>When a colour falls under 4.5:1 (WCAG 1.4.3), the closest colour of the same hue that passes is suggested, with a button to copy it.</li>
+<li><strong>On the settings page of the theme, the contrast shows live</strong> under each colour field while you choose it, with a « Use » button to apply the suggestion.</li>
+<li>It works with any theme that has colour settings: Boost, Boost Union, Moove, Classic and others.</li>
+</ul>
+<h4>Works alongside the Épure theme, without any loss of data</h4>
+<p>You can install the plugin and the Épure theme together and move from one to the other in either direction:</p>
+<ul>
+<li>At installation, the plugin copies the confirmations, the scores and the accessibility statement from the theme.</li>
+<li>While both are installed, they stay the same, field by field.</li>
+<li>Before the theme is uninstalled, the plugin takes this data back. When the plugin is uninstalled, it hands the data back to the theme.</li>
+<li>Only one of the two shows the statement and the file preview, never both.</li>
+</ul>
+<h4>Installation and requirements</h4>
+<ul>
+<li>Moodle 4.5, 5.0, 5.1, 5.2 or 5.3: install the package made for your version.</li>
+<li>PHP 8.1 to 8.4; PostgreSQL, MariaDB or MySQL.</li>
+<li>No external service: no data leaves your site. The documents are read on your server, and the plugin implements the Privacy API.</li>
+<li>Settings are under <em>Site administration &gt; Plugins &gt; Local plugins &gt; Épure accessibility</em>. The colour report is under <em>Appearance</em>, and the scores are under <em>Reports</em>.</li>
+<li>English and French included.</li>
+</ul>
+<h4>Tested</h4>
+<p>Automated tests (PHPUnit and Behat, with automatic accessibility checks of the plugin's own pages) run on every supported version of Moodle and PHP, on the three databases, and with the Boost, Boost Union, Moove, Pimenko and Classic themes.</p>
