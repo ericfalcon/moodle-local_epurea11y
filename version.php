@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_epurea11y';
-$plugin->version   = 2026120603;
+$plugin->version   = 2026120605;
 $plugin->release   = '1.0.1';
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->requires  = 2025100600; // Moodle 5.1.
