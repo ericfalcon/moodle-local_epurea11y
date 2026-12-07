@@ -1249,6 +1249,16 @@ html.epure-preview-open {
     border-radius: .25rem;
 }
 
+.epure-themecolours code {
+    color: inherit;
+}
+
+/* The sample shows the pair as it is, too pale if it is: drawn by the CSS, it is an illustration, not a text to read;
+   the ratio is written beside it. */
+.epure-themecolours-sample::before {
+    content: attr(data-sample);
+}
+
 .epure-themecolours-sample {
     display: inline-block;
     padding: 0 .4rem;
