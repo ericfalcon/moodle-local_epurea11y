@@ -9,6 +9,11 @@ on:
   push:
     tags: ['v*-moodle*']
   workflow_dispatch:
+    inputs:
+      replace:
+        description: Replace the release of this version and its tag, when it is already published
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -55,6 +60,15 @@ jobs:
           if [ ! -s notes.md ]; then
             echo "::error::No section « ## $RELEASE » in CHANGES.md."
             exit 1
+          fi
+
+      - name: Take away the release of the same tag (run by hand, with « replace »)
+        if: ${{ inputs.replace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release delete "$TAG" --cleanup-tag --yes
           fi
 
       - name: Publish the release
