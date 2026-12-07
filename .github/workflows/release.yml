@@ -14,7 +14,12 @@ permissions:
   contents: write
 
 jobs:
+  # All the tests of the branch first (ci.yml, every job of .github/ci-matrix.yml): no release if one fails.
+  test:
+    uses: ./.github/workflows/ci.yml
+
   release:
+    needs: test
     runs-on: ubuntu-24.04
 
     steps:

@@ -1,0 +1,18 @@
+# The jobs of the tests of this branch, read by .github/workflows/ci.yml. On a push, only the job marked quick runs
+# (PostgreSQL, Boost), so that the minutes of GitHub Actions last when the repository is private; all of them run
+# when the workflow is run by hand (Actions > Moodle plugin CI > Run workflow), on a pull request, and before each
+# release (release.yml).
+include:
+  # Boost, the theme of Moodle, is the theme of the site of the jobs without a theme.
+  # Moodle 5.2, the oldest and newest PHP, PostgreSQL and MariaDB.
+  - { quick: true, branch: MOODLE_502_STABLE, php: '8.3' }
+  - { branch: MOODLE_502_STABLE, php: '8.4', db: mariadb }
+  - { branch: MOODLE_502_STABLE, php: '8.4', db: mysqli }
+  # With other themes installed: Épure (its data taken, kept the same and given back: tests/sync_test.php,
+  # tests/behat/theme_epure.feature), and Boost Union, Moove, Pimenko and Classic as the theme of the site, where
+  # the scenarios of the plugin are run (Behat suite of the theme).
+  - { branch: MOODLE_502_STABLE, php: '8.4', theme: epure }
+  - { branch: MOODLE_502_STABLE, php: '8.4', theme: boost_union }
+  - { branch: MOODLE_502_STABLE, php: '8.4', theme: moove }
+  - { branch: MOODLE_502_STABLE, php: '8.4', theme: pimenko }
+  - { branch: MOODLE_502_STABLE, php: '8.4', theme: classic }
