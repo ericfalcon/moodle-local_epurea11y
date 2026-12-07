@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.1 (2026-12-07)
+
+- The previous and next buttons of the file preview show their action above the name of the file with every theme:
+  with Boost, both were written on one line (« PreviousHand hygiene protocol »).
+
 ## 1.0.0 (2026-12-07)
 
 - First version: the guide « Accessibilité du cours » of the theme Épure as a local plugin, usable with any theme.
