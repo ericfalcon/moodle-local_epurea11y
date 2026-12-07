@@ -1,6 +1,6 @@
 # Changes
 
-## 1.0.0 (2026-12-06)
+## 1.0.0 (2026-12-07)
 
 - First version: the guide « Accessibilité du cours » of the theme Épure as a local plugin, usable with any theme.
 - The content checker of the editors (alternatives, contrasts, languages, links, documents, SCORM packages).
