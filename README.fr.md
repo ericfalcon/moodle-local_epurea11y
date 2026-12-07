@@ -41,7 +41,7 @@ Une version du plugin par version de Moodle, chacune sur sa branche et dans sa r
 | 5.2    | `MOODLE_502_STABLE`  | `local_epurea11y-<version>-moodle502.zip` |
 | 5.3    | `MOODLE_503_STABLE`  | `local_epurea11y-<version>-moodle503.zip` |
 
-`main` est la branche de développement, testée sur toutes les versions. Une correction est publiée sur toutes les
+`main` est la branche de développement, testée sur Moodle 5.3 ; chaque version est testée sur sa branche. Une correction est publiée sur toutes les
 branches avec le même numéro de version : passer d'une version de Moodle à la suivante, avec l'archive du plugin qui lui
 correspond, ne revient jamais en arrière.
 
