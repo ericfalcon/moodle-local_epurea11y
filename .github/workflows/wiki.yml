@@ -2,6 +2,10 @@ name: Wiki
 
 # The pages of the wiki are written in docs/wiki, beside the code, and reviewed with it: a change of them on main is
 # published to the wiki of the repository (the file names are the names of the pages; [[Page]] links between them).
+# When the repository is private, its wiki is not read by the users of the plugin: with the variable DOCS_REPO
+# (Settings > Secrets and variables > Actions > Variables, for instance ericfalcon/epurea11y-docs), the pages are
+# published to the wiki of that public repository instead, with the secret DOCS_TOKEN (a token allowed to write its
+# contents).
 on:
   push:
     branches: [main]
@@ -24,9 +28,10 @@ jobs:
 
       - name: Publish docs/wiki to the wiki
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ vars.DOCS_REPO && secrets.DOCS_TOKEN || github.token }}
+          REPO: ${{ vars.DOCS_REPO || github.repository }}
         run: |
-          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.wiki.git" wiki
           find wiki -maxdepth 1 -name '*.md' -delete
           cp docs/wiki/*.md wiki/
           cd wiki

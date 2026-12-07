@@ -112,6 +112,17 @@ supported version of Moodle, with PostgreSQL, MariaDB and MySQL, with the theme 
 and with Boost (the theme of Moodle), Boost Union, Moove, Pimenko and Classic as the theme of the site
 (Classic from Moodle up to 5.2, from its plugin of Moodle HQ for 5.3).
 
+To spare the minutes of GitHub Actions, a push to a branch `MOODLE_xxx_STABLE` runs one quick job (PostgreSQL, Boost).
+All the jobs of the branch (`.github/ci-matrix.yml`) run when the workflow is run by hand (Actions > Moodle plugin CI >
+Run workflow), on a pull request, and before each release: the workflow « Release » publishes nothing if one fails.
+
+## Documentation
+
+The pages of the wiki are written in `docs/wiki` and published by the workflow « Wiki ». When the repository is private,
+its wiki cannot be read by the users of the plugin: set the variable `DOCS_REPO` (a public repository, for instance
+`ericfalcon/epurea11y-docs`, with its wiki turned on and a first page created) and the secret `DOCS_TOKEN` (a
+fine-grained token of that repository, with Contents in read and write), and the pages are published to its wiki.
+
 ## Licence
 
 GNU GPL v3 or later (see `LICENSE`), as every Moodle plugin. © 2026 Eric Falcon.
