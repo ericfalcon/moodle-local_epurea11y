@@ -133,6 +133,15 @@ jobs:
           DB: ${{ matrix.db || 'pgsql' }}
           MOODLE_BRANCH: ${{ matrix.branch }}
 
+      # Moove shows icons Moodle has deprecated: Behat would fail on every page, whatever the plugin does. Behat set up
+      # again without the check of the icons, for Moove only.
+      - name: Behat without the check of the deprecated icons (Moove)
+        if: ${{ matrix.theme == 'moove' }}
+        run: |
+          root=moodle
+          [ -d moodle/public ] && root=moodle/public
+          php "$root/admin/tool/behat/cli/util_single_run.php" --enable --add-core-features-to-theme --no-icon-deprecations
+
       - name: PHP lint
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci phplint
