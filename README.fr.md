@@ -90,7 +90,7 @@ JavaScript et les styles, et ouvre une pull request sur chaque branche avec le r
 (là où le plugin a adapté le code du thème) y sont signalés, à régler à la main.
 
 Pour que ces pull requests lancent les tests, ajouter au dépôt un secret `PORT_TOKEN` (jeton à accès fin sur ce dépôt :
-Contents et Pull requests en lecture et écriture).
+Contents et Pull requests en lecture et écriture ; et Contents en lecture sur moodle-theme_epure).
 
 ## Publier une version
 

@@ -96,7 +96,7 @@ JavaScript and the styles again, and opens a pull request on each branch with th
 (where the plugin adapted the code of the theme) are listed there, to settle by hand.
 
 For these pull requests to run the tests, add to the repository a secret `PORT_TOKEN` (a fine-grained token of this
-repository, with Contents and Pull requests in read and write).
+repository, with Contents and Pull requests in read and write, and Contents in read on moodle-theme_epure).
 
 ## Releasing
 

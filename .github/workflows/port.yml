@@ -6,7 +6,8 @@ name: Port from Épure
 # and a pull request is opened on the branch, with the report of what was carried (and the conflicts, to settle by hand).
 #
 # The pull request runs the CI only if it is opened with a token other than GITHUB_TOKEN: add a secret PORT_TOKEN (a
-# fine-grained token of the repository with Contents and Pull requests in read and write).
+# fine-grained token of the repository with Contents and Pull requests in read and write, and Contents in read on the
+# repository of the theme, moodle-theme_epure).
 on:
   schedule:
     - cron: '41 4 * * *'
@@ -44,6 +45,8 @@ jobs:
         with:
           repository: ericfalcon/moodle-theme_epure
           ref: main
+          # The theme may be private: the token PORT_TOKEN reads it too.
+          token: ${{ secrets.PORT_TOKEN || github.token }}
           fetch-depth: 0
           path: theme
 
