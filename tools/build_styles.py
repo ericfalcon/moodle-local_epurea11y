@@ -209,6 +209,18 @@ FOOTER = '''
 :where([class^="epure-"], [class*=" epure-"]) a:not(.btn):not(.nav-link):not(.dropdown-item) {
     text-decoration: underline;
 }
+
+/* The previous and next buttons of the preview: their action above the name of the file. The rule of the guide has the
+   weight of .btn, which some themes (Boost) load after the plugin and which keeps them on one line. */
+.btn.epure-preview-previous,
+.btn.epure-preview-next {
+    display: flex;
+}
+
+.btn.epure-preview-previous[hidden],
+.btn.epure-preview-next[hidden] {
+    display: none;
+}
 '''
 
 with open(OUT, 'w', encoding='utf-8') as f:
