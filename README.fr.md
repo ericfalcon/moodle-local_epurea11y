@@ -6,6 +6,8 @@
 Le guide « Accessibilité du cours » du thème [Épure](https://github.com/ericfalcon/moodle-theme_epure), en plugin local :
 il fonctionne avec n'importe quel thème (Boost, Classic, un thème maison…).
 
+En vente sur le [Moodle Marketplace](https://marketplace.moodle.com/plugins/local_epurea11y).
+
 ## Fonctions
 
 - **Guide du cours** : pour chaque cours, les points d'accessibilité à vérifier (sous-titres d'une vidéo, document

@@ -2,6 +2,8 @@
 
 Les fonctions d'accessibilité du thème [Épure](https://github.com/ericfalcon/moodle-theme_epure), en plugin local pour **Moodle 4.5 à 5.3** : elles marchent avec **n'importe quel thème** (Boost, Boost Union, Moove, Pimenko, Classic ou le vôtre).
 
+Le plugin est en vente sur le [Moodle Marketplace](https://marketplace.moodle.com/plugins/local_epurea11y). Le thème Épure, lui, comprend toutes ces fonctions gratuitement.
+
 ## Ce que fait le plugin
 
 | Pour qui | Fonction | Page du wiki |

@@ -5,6 +5,8 @@
 The guide « Accessibility of the course » of the theme [Épure](https://github.com/ericfalcon/moodle-theme_epure), as a
 local plugin: it works with any theme (Boost, Classic, a theme of your own…).
 
+Available on the [Moodle Marketplace](https://marketplace.moodle.com/plugins/local_epurea11y).
+
 ## Features
 
 - **Course guide**: for each course, the points of accessibility to check (subtitles of a video, accessible documents,
