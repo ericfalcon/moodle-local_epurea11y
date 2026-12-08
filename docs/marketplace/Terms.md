@@ -4,7 +4,7 @@ Last updated: 8 December 2026.
 
 #### 1. Seller and scope
 
-These terms apply to every purchase of the plugin « Épure accessibility » (local_epurea11y), sold by Eric Falcon, [legal form, address, registration number, VAT number] (« the seller »), through the Moodle Marketplace. Buying the plugin means accepting these terms.
+These terms apply to every purchase of the plugin « Épure accessibility » (local_epurea11y), sold by Eric Falcon, micro-entrepreneur (sole trader), SIRET 500 484 498 00026, [address] (« the seller »), through the Moodle Marketplace. **The plugin is sold to professionals only** (organisations, companies, schools, public bodies), for their activity. Buying the plugin means accepting these terms.
 
 #### 2. The product
 
@@ -41,7 +41,6 @@ The plugin works on the version of Moodle of its licence, with a version of PHP 
 
 - The buyer can ask for a refund **within 14 days of the purchase** if the plugin does not work on a supported configuration and the seller cannot fix the problem within that time.
 - No refund is given for a change of mind, for a configuration that is not supported, or once the problem is fixed.
-- A buyer who is a consumer has a right of withdrawal of 14 days under European law. By asking for the download of the plugin at once, the consumer agrees that the supply starts within that time and gives up this right, as allowed for digital content.
 
 #### 10. Accessibility and liability
 
@@ -58,4 +57,4 @@ The seller may change these terms. The terms that apply to a purchase are those 
 
 #### 13. Law and disputes
 
-These terms are governed by French law. In case of a dispute, the parties first seek an amicable solution. A buyer who is a consumer can also turn to a consumer mediator [name and address of the mediator]. Failing that, the courts of [city] have jurisdiction, subject to the rules that protect consumers.
+These terms are governed by French law. In case of a dispute, the parties first seek an amicable solution. Failing that, the courts of Clermont-Ferrand (France) have sole jurisdiction.

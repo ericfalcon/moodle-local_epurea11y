@@ -4,7 +4,7 @@ Dernière mise à jour : 8 décembre 2026.
 
 #### 1. Vendeur et champ d'application
 
-Ces conditions s'appliquent à tout achat du plugin « Épure accessibilité » (local_epurea11y), vendu par Eric Falcon, [forme juridique, adresse, numéro SIRET, numéro de TVA] (« le vendeur »), sur le Moodle Marketplace. Acheter le plugin vaut acceptation de ces conditions.
+Ces conditions s'appliquent à tout achat du plugin « Épure accessibilité » (local_epurea11y), vendu par Eric Falcon, micro-entrepreneur, SIRET 500 484 498 00026, [adresse] (« le vendeur »), sur le Moodle Marketplace. **Le plugin est vendu aux seuls professionnels** (organismes, entreprises, établissements d'enseignement, organismes publics), pour les besoins de leur activité. Acheter le plugin vaut acceptation de ces conditions.
 
 #### 2. Le produit
 
@@ -41,7 +41,6 @@ Le plugin fonctionne sur la version de Moodle de sa licence, avec une version de
 
 - L'acheteur peut demander un remboursement **dans les 14 jours suivant l'achat** si le plugin ne fonctionne pas sur une configuration prise en charge et que le vendeur ne peut pas corriger le problème dans ce délai.
 - Aucun remboursement n'est accordé pour un changement d'avis, pour une configuration non prise en charge, ou une fois le problème corrigé.
-- L'acheteur consommateur dispose d'un droit de rétractation de 14 jours selon le droit européen. En demandant le téléchargement immédiat du plugin, il accepte que la fourniture commence pendant ce délai et renonce à ce droit, comme le permet la loi pour un contenu numérique.
 
 #### 10. Accessibilité et responsabilité
 
@@ -58,4 +57,4 @@ Le vendeur peut modifier ces conditions. Les conditions applicables à un achat 
 
 #### 13. Droit applicable et litiges
 
-Ces conditions sont régies par le droit français. En cas de litige, les parties recherchent d'abord une solution amiable. L'acheteur consommateur peut aussi recourir gratuitement à un médiateur de la consommation [nom et adresse du médiateur]. À défaut, les tribunaux de [ville] sont compétents, sous réserve des règles qui protègent les consommateurs.
+Ces conditions sont régies par le droit français. En cas de litige, les parties recherchent d'abord une solution amiable. À défaut, les tribunaux de Clermont-Ferrand sont seuls compétents.
