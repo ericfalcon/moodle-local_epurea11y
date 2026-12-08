@@ -118,7 +118,10 @@ publie rien si l'un d'eux échoue.
 Les pages du wiki sont écrites dans `docs/wiki` et publiées par le workflow « Wiki ». Quand le dépôt est privé, son wiki
 n'est pas lisible par les utilisateurs du plugin : définir la variable `DOCS_REPO` (un dépôt public, par exemple
 `ericfalcon/epurea11y-docs`, avec son wiki activé et une première page créée) et le secret `DOCS_TOKEN` (jeton à accès
-fin sur ce dépôt : Contents en lecture et écriture), et les pages sont publiées dans son wiki.
+fin sur ce dépôt : Contents en lecture et écriture) : les pages sont copiées dans son dossier `wiki/`, et son propre
+workflow « Wiki » les publie dans son wiki, sans dépenser les minutes de ce dépôt. On peut aussi les modifier
+directement là-bas (`ericfalcon/epurea11y-docs`, dossier `wiki/`) : reporter alors la modification dans `docs/wiki`,
+sinon le prochain passage de ce workflow l'efface.
 
 ## Licence
 

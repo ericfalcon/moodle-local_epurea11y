@@ -123,7 +123,10 @@ Run workflow), on a pull request, and before each release: the workflow « Relea
 The pages of the wiki are written in `docs/wiki` and published by the workflow « Wiki ». When the repository is private,
 its wiki cannot be read by the users of the plugin: set the variable `DOCS_REPO` (a public repository, for instance
 `ericfalcon/epurea11y-docs`, with its wiki turned on and a first page created) and the secret `DOCS_TOKEN` (a
-fine-grained token of that repository, with Contents in read and write), and the pages are published to its wiki.
+fine-grained token of that repository, with Contents in read and write): the pages are copied to its folder `wiki/`,
+and its own workflow « Wiki » publishes them to its wiki, without spending the minutes of this repository. They can
+also be changed there directly (`ericfalcon/epurea11y-docs`, folder `wiki/`): copy the change back to `docs/wiki`, or
+the next run of this workflow takes it away.
 
 ## Licence
 

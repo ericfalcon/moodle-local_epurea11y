@@ -4,8 +4,8 @@ name: Wiki
 # published to the wiki of the repository (the file names are the names of the pages; [[Page]] links between them).
 # When the repository is private, its wiki is not read by the users of the plugin: with the variable DOCS_REPO
 # (Settings > Secrets and variables > Actions > Variables, for instance ericfalcon/epurea11y-docs), the pages are
-# published to the wiki of that public repository instead, with the secret DOCS_TOKEN (a token allowed to write its
-# contents).
+# copied to the folder wiki/ of that public repository instead, with the secret DOCS_TOKEN (a token allowed to write its
+# contents); its own workflow publishes them to its wiki, without spending the minutes of this repository.
 on:
   push:
     branches: [main]
@@ -31,9 +31,17 @@ jobs:
           GH_TOKEN: ${{ vars.DOCS_REPO && secrets.DOCS_TOKEN || github.token }}
           REPO: ${{ vars.DOCS_REPO || github.repository }}
         run: |
-          git clone "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.wiki.git" wiki
-          find wiki -maxdepth 1 -name '*.md' -delete
-          cp docs/wiki/*.md wiki/
+          if [ -n "${{ vars.DOCS_REPO }}" ]; then
+            # The public repository publishes its wiki/ folder to its wiki itself (its own workflow, free of minutes).
+            git clone "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" wiki
+            mkdir -p wiki/wiki
+            find wiki/wiki -maxdepth 1 -name '*.md' -delete
+            cp docs/wiki/*.md wiki/wiki/
+          else
+            git clone "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.wiki.git" wiki
+            find wiki -maxdepth 1 -name '*.md' -delete
+            cp docs/wiki/*.md wiki/
+          fi
           cd wiki
           git add -A
           if git diff --cached --quiet; then
