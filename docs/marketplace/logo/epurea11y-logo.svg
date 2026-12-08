@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">Épure accessibility</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2C67BD"/>
+      <stop offset="1" stop-color="#1C4A90"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- É, drawn in shapes (no font needed) -->
+  <g fill="#FFFFFF">
+    <rect x="112" y="156" width="50" height="196"/>
+    <rect x="112" y="156" width="166" height="46"/>
+    <rect x="112" y="232" width="146" height="44"/>
+    <rect x="112" y="306" width="170" height="46"/>
+  </g>
+  <!-- The accent, as on the logo of Épure -->
+  <line x1="182" y1="126" x2="226" y2="94" stroke="#E8F0FB" stroke-width="22" stroke-linecap="round"/>
+  <!-- The base line -->
+  <rect x="96" y="404" width="170" height="12" rx="6" fill="#FFFFFF"/>
+  <!-- The badge: the symbol of accessibility -->
+  <circle cx="380" cy="372" r="104" fill="#1F4E96"/>
+  <circle cx="380" cy="372" r="90" fill="#FFFFFF"/>
+  <circle cx="380" cy="372" r="71" fill="none" stroke="#1F4F98" stroke-width="9"/>
+  <g stroke="#1F4F98" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="380" cy="328" r="12" fill="#1F4F98" stroke="none"/>
+    <path d="M338 354 Q380 363 422 354" stroke-width="13"/>
+    <path d="M380 359 L380 388" stroke-width="15"/>
+    <path d="M380 386 L360 424 M380 386 L400 424" stroke-width="13"/>
+  </g>
+</svg>
