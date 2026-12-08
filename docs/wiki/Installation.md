@@ -2,7 +2,7 @@
 
 ## Quelle archive ?
 
-Une version du plugin par version de Moodle. Prenez, dans les [releases](https://github.com/ericfalcon/moodle-local_epurea11y/releases), l'archive de **votre** version de Moodle :
+Une version du plugin par version de Moodle. Téléchargez, sur le [Moodle Marketplace](https://marketplace.moodle.com/plugins/local_epurea11y), l'archive de **votre** version de Moodle :
 
 | Moodle | Archive |
 |---|---|

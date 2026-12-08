@@ -1,24 +1,26 @@
-# Épure accessibilité – guide des cours
+# Épure accessibility – course guide
 
-Les fonctions d'accessibilité du thème [Épure](https://github.com/ericfalcon/moodle-theme_epure), en plugin local pour **Moodle 4.5 à 5.3** : elles marchent avec **n'importe quel thème** (Boost, Boost Union, Moove, Pimenko, Classic ou le vôtre).
+[Version française](Accueil)
 
-Le plugin est en vente sur le [Moodle Marketplace](https://marketplace.moodle.com/plugins/local_epurea11y). Le thème Épure, lui, comprend toutes ces fonctions gratuitement.
+The accessibility features of the [Épure](https://github.com/ericfalcon/moodle-theme_epure) theme, as a local plugin for **Moodle 4.5 to 5.3**: they work with **any theme** (Boost, Boost Union, Moove, Pimenko, Classic or your own).
 
-## Ce que fait le plugin
+The plugin is sold on the [Moodle Marketplace](https://marketplace.moodle.com/plugins/local_epurea11y). The Épure theme includes all these features for free.
 
-| Pour qui | Fonction | Page du wiki |
+## What the plugin does
+
+| For | Feature | Wiki page |
 |---|---|---|
-| Enseignants | Le guide « Accessibilité du cours » et le vérificateur pendant la saisie | [[Guide du cours]] |
-| Apprenants | L'aperçu des fichiers, avec la version texte des documents | [[Aperçu des fichiers]] |
-| Administrateurs | La déclaration d'accessibilité guidée, sa mention en pied de page | [[Déclaration d'accessibilité]] |
-| Administrateurs | Les couleurs du thème vérifiées à 4,5:1, avec une suggestion | [[Couleurs du thème]] |
-| Gestionnaires | Les scores des cours, la couverture RGAA, EN 301 549 et WCAG | [[Scores et couverture]] |
+| Teachers | The guide "Accessibility of the course" and the checker while writing | [[Course guide]] |
+| Learners | The preview of the files, with the text version of the documents | [[File preview]] |
+| Administrators | The guided accessibility statement, and its mention at the foot of every page | [[Accessibility statement]] |
+| Administrators | The colours of the theme checked against 4.5:1, with a suggestion | [[Theme colours]] |
+| Managers | The scores of the courses, the coverage of the RGAA, EN 301 549 and WCAG | [[Scores and coverage]] |
 
-## Pour commencer
+## Getting started
 
-- [[Installation]] : quelle archive pour quelle version de Moodle, les droits.
-- [[Avec le thème Épure]] : installer, désinstaller, dans n'importe quel ordre, sans perdre de données.
-- [[Questions fréquentes]]
-- [[Conditions de vente|Conditions-de-vente]] · [[Terms of sale|Terms-of-sale]]
+- [[Installing]]: which package for which version of Moodle, the capabilities.
+- [[With the Épure theme]]: install and uninstall in any order, without losing any data.
+- [[FAQ]]
+- [[Terms of sale|Terms-of-sale]]
 
-Les archives de chaque version sont dans les [releases](https://github.com/ericfalcon/moodle-local_epurea11y/releases). Le plugin est sous licence GNU GPL v3. Un outil automatique ne remplace pas un audit manuel.
+The packages of each version are downloaded from the [Moodle Marketplace](https://marketplace.moodle.com/plugins/local_epurea11y). The plugin is under the GNU GPL v3. An automatic tool does not replace a manual audit.

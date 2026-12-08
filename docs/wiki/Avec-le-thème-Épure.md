@@ -18,4 +18,4 @@ Un seul des deux affiche le guide, la déclaration, sa mention et l'aperçu : su
 
 ## Les évolutions d'Épure
 
-Chaque jour, les changements faits dans Épure sont reportés dans le plugin (pull request avec les tests).
+Chaque jour, les changements faits dans Épure sont reportés dans le plugin (avec les tests).

@@ -16,4 +16,4 @@ Non. Il trouve les erreurs courantes et fait confirmer ce qu'un outil ne peut pa
 Installez l'archive du plugin de la nouvelle version de Moodle (voir [[Installation]]).
 
 **Où signaler un problème ?**
-Dans les [issues](https://github.com/ericfalcon/moodle-local_epurea11y/issues) du dépôt.
+Dans les [issues](https://github.com/ericfalcon/epurea11y-docs/issues) de ce wiki.
