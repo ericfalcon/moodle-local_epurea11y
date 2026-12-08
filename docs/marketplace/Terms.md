@@ -4,7 +4,7 @@ Last updated: 8 December 2026.
 
 #### 1. Seller and scope
 
-These terms apply to every purchase of the plugin « Épure accessibility » (local_epurea11y), sold by Eric Falcon, micro-entrepreneur (sole trader), SIRET 500 484 498 00026, 196 rue de Bizaleix, 63500 Issoire, France (« the seller »), through the Moodle Marketplace. **The plugin is sold to professionals only** (organisations, companies, schools, public bodies), for their activity. Buying the plugin means accepting these terms.
+These terms apply to every purchase of the plugin « Épure accessibility » (local_epurea11y), sold by Eric Falcon, micro-entrepreneur (sole trader), SIRET 500 484 498 00026, 196 rue de Bizaleix, 63500 Issoire, France, VAT not applicable under article 293 B of the French General Tax Code (« the seller »), through the Moodle Marketplace. **The plugin is sold to professionals only** (organisations, companies, schools, public bodies), for their activity. Buying the plugin means accepting these terms.
 
 #### 2. The product
 
@@ -20,6 +20,14 @@ The plugin is a local plugin for Moodle. It is published under the GNU General P
 #### 4. Price and payment
 
 The price is shown on the Moodle Marketplace, in US dollars. Payment, invoicing and taxes are handled by the Moodle Marketplace, under its own terms.
+
+**Payment by invoice.** Where the buyer chooses to pay by invoice:
+
+- the invoice is issued by the seller through Stripe Connect and states « VAT not applicable, article 293 B of the French General Tax Code »;
+- it is payable by bank transfer **within 30 days of its date**;
+- any late payment bears, by law and without reminder, interest at three times the French legal interest rate, plus a fixed indemnity of 40 euros for recovery costs (article L441-10 of the French Commercial Code);
+- a French public body pays within the legal period that applies to it, with the late payment interest and indemnity set by the French public procurement code; its invoice is filed on Chorus Pro;
+- the seller may suspend updates and support while an invoice is overdue.
 
 #### 5. Delivery
 

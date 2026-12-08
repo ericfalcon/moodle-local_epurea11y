@@ -4,7 +4,7 @@ Dernière mise à jour : 8 décembre 2026.
 
 #### 1. Vendeur et champ d'application
 
-Ces conditions s'appliquent à tout achat du plugin « Épure accessibilité » (local_epurea11y), vendu par Eric Falcon, micro-entrepreneur, SIRET 500 484 498 00026, 196 rue de Bizaleix, 63500 Issoire (« le vendeur »), sur le Moodle Marketplace. **Le plugin est vendu aux seuls professionnels** (organismes, entreprises, établissements d'enseignement, organismes publics), pour les besoins de leur activité. Acheter le plugin vaut acceptation de ces conditions.
+Ces conditions s'appliquent à tout achat du plugin « Épure accessibilité » (local_epurea11y), vendu par Eric Falcon, micro-entrepreneur, SIRET 500 484 498 00026, 196 rue de Bizaleix, 63500 Issoire, TVA non applicable, article 293 B du CGI (« le vendeur »), sur le Moodle Marketplace. **Le plugin est vendu aux seuls professionnels** (organismes, entreprises, établissements d'enseignement, organismes publics), pour les besoins de leur activité. Acheter le plugin vaut acceptation de ces conditions.
 
 #### 2. Le produit
 
@@ -20,6 +20,14 @@ Le plugin est un plugin local pour Moodle. Il est publié sous la licence publiq
 #### 4. Prix et paiement
 
 Le prix est affiché sur le Moodle Marketplace, en dollars américains. Le paiement, la facturation et les taxes sont gérés par le Moodle Marketplace, selon ses propres conditions.
+
+**Paiement sur facture.** Lorsque l'acheteur choisit de payer sur facture :
+
+- la facture est émise par le vendeur via Stripe Connect et porte la mention « TVA non applicable, article 293 B du CGI » ;
+- elle est payable par virement **à 30 jours à compter de sa date** ;
+- tout retard de paiement entraîne de plein droit, sans rappel, des pénalités au taux de trois fois le taux d'intérêt légal, et une indemnité forfaitaire de 40 euros pour frais de recouvrement (article L441-10 du Code de commerce) ;
+- un organisme public français paie dans le délai légal qui s'applique à lui, avec les intérêts moratoires et l'indemnité prévus par le Code de la commande publique ; sa facture est déposée sur Chorus Pro ;
+- le vendeur peut suspendre les mises à jour et le support tant qu'une facture reste impayée après son échéance.
 
 #### 5. Livraison
 
