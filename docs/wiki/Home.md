@@ -17,5 +17,6 @@ Les fonctions d'accessibilité du thème [Épure](https://github.com/ericfalcon/
 - [[Installation]] : quelle archive pour quelle version de Moodle, les droits.
 - [[Avec le thème Épure]] : installer, désinstaller, dans n'importe quel ordre, sans perdre de données.
 - [[Questions fréquentes]]
+- [[Conditions de vente|Conditions-de-vente]] · [[Terms of sale|Terms-of-sale]]
 
 Les archives de chaque version sont dans les [releases](https://github.com/ericfalcon/moodle-local_epurea11y/releases). Le plugin est sous licence GNU GPL v3. Un outil automatique ne remplace pas un audit manuel.

@@ -4,7 +4,7 @@ Dernière mise à jour : 8 décembre 2026.
 
 #### 1. Vendeur et champ d'application
 
-Ces conditions s'appliquent à tout achat du plugin « Épure accessibilité » (local_epurea11y), vendu par Eric Falcon, micro-entrepreneur, SIRET 500 484 498 00026, [adresse] (« le vendeur »), sur le Moodle Marketplace. **Le plugin est vendu aux seuls professionnels** (organismes, entreprises, établissements d'enseignement, organismes publics), pour les besoins de leur activité. Acheter le plugin vaut acceptation de ces conditions.
+Ces conditions s'appliquent à tout achat du plugin « Épure accessibilité » (local_epurea11y), vendu par Eric Falcon, micro-entrepreneur, SIRET 500 484 498 00026, 196 rue de Bizaleix, 63500 Issoire (« le vendeur »), sur le Moodle Marketplace. **Le plugin est vendu aux seuls professionnels** (organismes, entreprises, établissements d'enseignement, organismes publics), pour les besoins de leur activité. Acheter le plugin vaut acceptation de ces conditions.
 
 #### 2. Le produit
 
@@ -31,7 +31,7 @@ La licence comprend toutes les mises à jour du plugin pour sa version de Moodle
 
 #### 7. Support
 
-Le support est assuré par e-mail, en français ou en anglais, à [adresse de support], pour les questions sur l'installation, les réglages et le fonctionnement du plugin sur une configuration prise en charge. Le vendeur s'efforce de répondre sous trois jours ouvrés. Le support ne couvre pas le contenu des cours, l'audit d'accessibilité d'un site, ni les modifications du code faites par l'acheteur.
+Le support est assuré en français ou en anglais, dans les issues de https://github.com/ericfalcon/epurea11y-docs/issues, pour les questions sur l'installation, les réglages et le fonctionnement du plugin sur une configuration prise en charge. Le vendeur s'efforce de répondre sous trois jours ouvrés. Le support ne couvre pas le contenu des cours, l'audit d'accessibilité d'un site, ni les modifications du code faites par l'acheteur.
 
 #### 8. Prérequis
 
