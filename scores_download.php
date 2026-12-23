@@ -27,11 +27,7 @@
 require(__DIR__ . '/../../config.php');
 
 use local_epurea11y\accessibility_scores;
-<<<<<<< plugin
-=======
 use local_epurea11y\iomad;
-use local_epurea11y\management;
->>>>>>> theme now
 
 require_login(null, false);
 $dataformat = required_param('dataformat', PARAM_ALPHA);
@@ -41,22 +37,15 @@ require_capability('local/epurea11y:viewscores', $context);
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/epurea11y/scores_download.php'));
 
-$latest = array_values(accessibility_scores::latest($categoryid, $companyid));
+$latest = array_values(accessibility_scores::latest($categoryid));
 // The campus of each course, for the whole platform of IOMAD.
-$campuses = !$companyid && iomad::installed()
+$campuses = iomad::installed()
     ? iomad::course_companies(array_map(fn($record) => (int) $record->courseid, $latest)) : null;
 $columns = [];
 foreach (array_keys(accessibility_scores::download_row(null, $campuses)) as $column) {
     $columns[$column] = get_string('a11yscores_column_' . $column, 'local_epurea11y');
 }
-<<<<<<< plugin
-$rows = array_map(
-    [accessibility_scores::class, 'download_row'],
-    array_values(accessibility_scores::latest($categoryid))
-);
-=======
 $rows = array_map(fn($record) => accessibility_scores::download_row($record, $campuses), $latest);
->>>>>>> theme now
 \core\dataformat::download_data(
     clean_filename(get_string('a11yscores_downloadname', 'local_epurea11y') . '-' . userdate(time(), '%Y-%m-%d')),
     $dataformat,
