@@ -97,6 +97,12 @@ theme since the commit of `tools/theme_epure.ref` (`tools/port_from_theme.py`, a
 JavaScript and the styles again, and opens a pull request on each branch with the report of the changes. The conflicts
 (where the plugin adapted the code of the theme) are listed there, to settle by hand.
 
+The names of the theme are carried as the plugin names them (component, tables, capabilities, addresses, settings:
+`FILES`, `SETTINGS` and `RENAMES` in `tools/port_from_theme.py`). What the plugin changes on purpose is declared in
+`tools/divergences.txt`, and the CI job « Parity with the theme Épure » (`tools/parity.py`) fails when the plugin
+differs from the theme otherwise: a name forgotten in a port, or a change of the theme lost. A difference on purpose is
+declared with `python3 tools/parity.py <checkout of the theme> --update`, which the pull request shows.
+
 For these pull requests to run the tests, add to the repository a secret `PORT_TOKEN` (a fine-grained token of this
 repository, with Contents and Pull requests in read and write, and Contents in read on moodle-theme_epure).
 

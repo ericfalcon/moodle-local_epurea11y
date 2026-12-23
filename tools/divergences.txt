@@ -1,0 +1,924 @@
+# The differences of the plugin with the theme Épure, on purpose (tools/parity.py, checked by the CI).
+# For each file: the lines of the theme, renamed, that the plugin does not have (-), and its own (+).
+# Written again by: python3 tools/parity.py <theme> --update
+
+== amd/src/course_accessibility.js
+- * Course page in edit mode, for its teachers: beside the name of each activity that holds points of accessibility to
+- * fix or to confirm, a link « 2 points of accessibility » to the guide « Accessibility of the course », at this
+- * activity. The course editor renders an activity again when it changes: the link comes back.
++ * Course page in edit mode, for its teachers: what the guide « Accessibility of the course » finds, moved under the
++ * header of the page; beside the name of each activity that holds points of accessibility to fix or to confirm, a link
++ * « 2 points of accessibility » to the guide, at this activity. The course editor renders an activity again when it
++ * changes: the link comes back.
+- * Starts the links, from the data in the page (script epure-course-accessibility-data).
++ * Moves the line of the guide, rendered at the end of the page, to the top of the main region.
++ */
++const placeBar = () => {
++    const bar = document.getElementById('local-epurea11y-editbar');
++    const main = document.getElementById('region-main');
++    if (bar && main) {
++        const content = main.querySelector('[role="main"]') || main;
++        content.prepend(bar);
++    }
++};
++
++/**
++ * Starts the line of the guide and the links, from the data in the page (script epure-course-accessibility-data).
++    placeBar();
+
+== amd/src/file_preview.js
+- * The text of a document, read by the theme: titles, paragraphs, lists, tables; a PDF page by page.
++ * The text of a document, read by the plugin: titles, paragraphs, lists, tables; a PDF page by page.
+
+== amd/src/resource_text.js
+- * the page cannot read): a button shows it, read by the theme (local_epurea11y\document_text), for whoever reads with a
++ * the page cannot read): a button shows it, read by the plugin (local_epurea11y\document_text), for whoever reads with a
+
+== checklist.php
++// Open to all, unless the site asks every visitor to log in.
++if (!empty($CFG->forcelogin)) {
++    require_login(null, false);
++}
++
+
+== classes/accessibility_coverage.php
++
++    /** @var string[] The countries of the European Economic Area, where the European norm EN 301 549 applies. */
++    public const EUROPE = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'GR', 'HR', 'HU', 'IE', 'IS', 'IT',
++        'LI', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
++
++    /** @var string[] France and its overseas territories, where the RGAA applies. */
++
++    /** @var string[] France and its overseas territories: the RGAA. */
++    public const FRANCE = ['FR', 'GF', 'GP', 'MQ', 'RE', 'YT', 'PM', 'BL', 'MF', 'WF', 'PF', 'NC', 'TF'];
+-        return in_array($model, self::MODELS, true) ? $model : accessibility_statement::model();
++        return in_array($model, self::MODELS, true) ? $model : self::site_model();
++    }
++
++    /**
++     * The referential of the country of the site (Location settings): the RGAA in France or without a country, the
++     * EN 301 549 in the rest of the European Union and of the EEA, the WCAG elsewhere.
++     *
++     * @return string fr, eu or world.
++     */
++    public static function site_model(): string {
++        global $CFG;
++        $country = strtoupper((string) ($CFG->country ?? ''));
++        if ($country === '' || in_array($country, self::FRANCE, true)) {
++            return 'fr';
++        }
++        return in_array($country, self::EUROPE, true) ? 'eu' : 'world';
++    }
++
++    /**
++     * Whether the site uses the theme Épure, whose points « the theme » answers.
++     *
++     * @return bool
++     */
++    public static function epure_theme(): bool {
++        global $CFG;
++        if (\core_component::get_component_directory('theme_epure') === null) {
++            return false;
++        }
++        $theme = \theme_config::load($CFG->theme ?? 'boost');
++        return $theme->name === 'epure' || in_array('epure', (array) $theme->parents, true);
++    }
++
++    /**
++     * The accessibility statement of the platform, when it is published (the same in the plugin and in the theme Épure).
++     *
++     * @return string Its address, '' without one.
++     */
++    public static function statement_url(): string {
++        return accessibility_statement::enabled() ? accessibility_statement::url()->out(false) : '';
+-        $sitemodel = accessibility_statement::model();
++        $sitemodel = self::site_model();
+-            'statementurl' => accessibility_statement::url()->out(false),
++            'statementurl' => self::statement_url(),
++            'notepure' => self::epure_theme() ? '' : get_string('coverage_notepure', 'local_epurea11y'),
+
+== classes/accessibility_grid.php
+-                'title' => get_string('coverage_wcag_' . str_replace('.', '_', $criterion), 'local_epurea11y') . ' (' . $level . ')',
++                'title' => get_string('coverage_wcag_' . str_replace('.', '_', $criterion), 'local_epurea11y')
++                    . ' (' . $level . ')',
+
+== classes/accessibility_scores.php
+- * The scores of accessibility of the courses ({@see course_accessibility}), kept week by week for the management
+- * dashboard: the score of the whole platform, of a category or of an IOMAD company, the courses to look at first, and
+- * how the score goes over the weeks.
++ * The scores of accessibility of the courses ({@see course_accessibility}), kept week by week for the page of the
++ * scores (scores.php): the score of the whole platform or of a category, the courses to look at first, and how the
++ * score goes over the weeks.
+-     * Whether the scores are computed: the guide « Accessibility of the course » is on for the site, or for an IOMAD
+-     * company that turned it on for itself (the site leaving it off, as by default).
++     * Whether the scores are computed: when the guide « Accessibility of the course » is on.
+-        if (get_config('local_epurea11y', 'enabled') === '1') {
+-            return true;
+-        }
+-        foreach ((array) get_config('local_epurea11y') as $name => $value) {
+-            if (str_starts_with((string) $name, 'companystyle_')) {
+-                $settings = json_decode((string) $value, true);
+-                if (is_array($settings) && ($settings['courseaccessibility'] ?? '') === 'show') {
+-                    return true;
+-                }
+-            }
+-        }
+-        return false;
+-    }
+-
+-    /**
+-     * Whether the dashboard shows the scores: of the whole platform when they are computed, of an IOMAD company when its
+-     * guide is on (its own choice, else the one of the site).
+-     *
+-     * @param int $companyid IOMAD company, 0 for the whole platform.
+-     * @return bool
+-     */
+-    public static function shown(int $companyid): bool {
+-        if (!$companyid) {
+-            return self::active();
+-        }
+-        $own = (string) (company_style::settings($companyid)['courseaccessibility'] ?? '');
+-        return $own !== '' ? $own === 'show' : get_config('local_epurea11y', 'enabled') === '1';
++        return course_accessibility::enabled();
+-     * is off everywhere ({@see self::active()}).
++     * is off ({@see self::active()}).
+-     * The condition on the courses of a category (with its subcategories) and of an IOMAD company.
++     * The condition on the courses of a category, with its subcategories.
+-     * @param int $companyid IOMAD company, 0 for the whole platform.
+-    protected static function scope(string $column, int $categoryid, int $companyid): array {
+-        global $DB;
+-        $sql = '';
+-        $params = [];
+-        if ($categoryid) {
+-            $path = (string) $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
+-            $sql .= " AND {$column} IN (SELECT sc.id FROM {course} sc JOIN {course_categories} scc ON scc.id = sc.category
+-                                         WHERE scc.id = :scopecategory OR " . $DB->sql_like('scc.path', ':scopepath') . ')';
+-            $params += ['scopecategory' => $categoryid, 'scopepath' => $DB->sql_like_escape($path) . '/%'];
+-        }
+-        if ($companyid) {
+-            $sql .= " AND {$column} IN (SELECT scc.courseid FROM {" . iomad::table('company_course') . "} scc
+-                                         WHERE scc.companyid = :scopecompany)";
+-            $params += ['scopecompany' => $companyid];
+-        }
+-        return [$sql, $params];
++    protected static function scope(string $column, int $categoryid): array {
++        global $DB;
++        if (!$categoryid) {
++            return ['', []];
++        }
++        $path = (string) $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
++        $sql = " AND {$column} IN (SELECT sc.id FROM {course} sc JOIN {course_categories} scc ON scc.id = sc.category
++                                    WHERE scc.id = :scopecategory OR " . $DB->sql_like('scc.path', ':scopepath') . ')';
++        return [$sql, ['scopecategory' => $categoryid, 'scopepath' => $DB->sql_like_escape($path) . '/%']];
+-     * @param int $companyid IOMAD company, 0 for the whole platform.
+-    public static function latest(int $categoryid = 0, int $companyid = 0): array {
+-        global $DB;
+-        [$scope, $params] = self::scope('s.courseid', $categoryid, $companyid);
++    public static function latest(int $categoryid = 0): array {
++        global $DB;
++        [$scope, $params] = self::scope('s.courseid', $categoryid);
+-     * @param int $companyid IOMAD company, 0 for the whole platform.
+-    public static function trend(int $now, int $categoryid = 0, int $companyid = 0): array {
+-        global $DB;
+-        [$scope, $params] = self::scope('s.courseid', $categoryid, $companyid);
++    public static function trend(int $now, int $categoryid = 0): array {
++        global $DB;
++        [$scope, $params] = self::scope('s.courseid', $categoryid);
+-     * Context of the section « Accessibility of the courses » of the management dashboard.
++     * Context of the template local_epurea11y/scores.
+-     * @param int $companyid IOMAD company, 0 for the whole platform.
+-    public static function export(int $now, int $categoryid = 0, int $companyid = 0): array {
+-        $latest = self::latest($categoryid, $companyid);
++    public static function export(int $now, int $categoryid = 0): array {
++        $latest = self::latest($categoryid);
+-        $showcampus = !$companyid && iomad::installed();
++        $showcampus = iomad::installed();
+-                'category' => management::category_path((int) $record->category),
++                'category' => self::category_path((int) $record->category),
+-            $name = management::category_path($id);
++            $name = self::category_path($id);
+-        foreach (self::trend($now, $categoryid, $companyid) as $week) {
++        foreach (self::trend($now, $categoryid) as $week) {
+-        $watch = !$companyid && has_capability('moodle/site:config', \context_system::instance());
++        $watch = has_capability('moodle/site:config', \context_system::instance());
+-            'download' => $count ? self::download_selector($categoryid, $companyid) : '',
++            'download' => $count ? self::download_selector($categoryid) : '',
+-            'category' => management::category_path((int) $record->category),
++            'category' => self::category_path((int) $record->category),
+-     * @param int $companyid IOMAD company, 0 for the whole platform.
+-    protected static function download_selector(int $categoryid, int $companyid): string {
++    protected static function download_selector(int $categoryid): string {
+-            array_filter(['categoryid' => $categoryid, 'companyid' => $companyid])
++            array_filter(['categoryid' => $categoryid])
++
++    /**
++     * The path of a category, from the top category, its names not escaped (the templates and the downloads escape
++     * them, once): several categories, and several courses, often have the same name, and the path tells them apart.
++     *
++     * @param int $categoryid Category.
++     * @return string Empty for a category that does not exist any more.
++     */
++    public static function category_path(int $categoryid): string {
++        global $DB;
++        // Read in the table, not with core_course_category::get(): IOMAD 4.5 filters the categories there by company,
++        // with a debugging message when several companies have no category.
++        $path = $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
++        if ($path === false) {
++            return '';
++        }
++        $ids = array_map('intval', array_filter(explode('/', (string) $path)));
++        $records = $DB->get_records_list('course_categories', 'id', $ids, '', 'id, name');
++        $names = [];
++        foreach ($ids as $id) {
++            if (isset($records[$id])) {
++                $context = \context_coursecat::instance($id, IGNORE_MISSING);
++                $options = ['context' => $context ?: \context_system::instance(), 'escape' => false];
++                $names[] = format_string($records[$id]->name, true, $options);
++            }
++        }
++        return implode(' / ', $names);
++    }
+
+== classes/accessibility_statement.php
+- * The administrator fills it in the theme settings (Accessibility tab). Until a compliance status
+- * is chosen, the statement is not published and the mention is not shown.
++ * The administrator fills it step by step (statement_edit.php). Until a compliance status is chosen, the statement is
++ * not published and the mention is not shown. It is kept in the table local_epurea11y_statement, the same as the
++ * settings of the theme Épure while both are installed ({@see sync}); on the pages drawn by Épure, the theme shows its
++ * own statement and mention.
+-    /** @var int Number of accessibility measures of the theme, strings a11ystatement_measure_01 and following. */
+-    public const MEASURES = 10;
++    /** @var string Table of the statements: the platform (companyid 0) and the IOMAD companies, a row per setting. */
++    public const TABLE = 'local_epurea11y_statement';
++
++    /** @var int Number of accessibility measures of the plugin, strings statementmeasure_01 and following. */
++    public const MEASURES = 7;
+-     * Name of the setting holding the own statement of an IOMAD company, in JSON.
+-     *
+-     * @param int $companyid Company.
+-     * @return string
+-     */
+-    public static function company_setting(int $companyid): string {
+-        return 'companya11y_' . $companyid;
+-    }
+-
+-    /**
+-        $values = [];
+-        if ($companyid) {
+-            $json = get_config('local_epurea11y', self::company_setting($companyid));
+-            $own = $json ? json_decode($json, true) : [];
+-            foreach (self::names() as $name) {
+-                $values[$name] = is_array($own) ? trim((string) ($own[$name] ?? '')) : '';
++        global $DB;
++        $values = array_fill_keys(self::names(), '');
++        if (!during_initial_install()) {
++            foreach ($DB->get_records_menu(self::TABLE, ['companyid' => $companyid], '', 'name, value') as $name => $value) {
++                if (array_key_exists($name, $values)) {
++                    $values[$name] = trim((string) $value);
++                }
+-        } else {
+-            $config = get_config('local_epurea11y');
+-            foreach (self::names() as $name) {
+-                $values[$name] = trim((string) ($config->$name ?? ''));
++        }
++        return (object) $values;
++    }
++
++    /**
++     * Saves settings of a statement, of the platform (0) or of an IOMAD company; the others it holds stay. An empty
++     * setting is not kept. The theme Épure, when it is installed, gets them at once.
++     *
++     * @param int $companyid Company, 0 for the platform.
++     * @param array $values Settings by name ({@see self::names()}).
++     */
++    public static function save(int $companyid, array $values): void {
++        self::write($companyid, $values);
++        sync::statements();
++    }
++
++    /**
++     * Writes settings of a statement in the table, without the copy to the theme.
++     *
++     * @param int $companyid Company, 0 for the platform.
++     * @param array $values Settings by name ({@see self::names()}).
++     */
++    public static function write(int $companyid, array $values): void {
++        global $DB;
++        foreach (array_intersect_key($values, array_flip(self::names())) as $name => $value) {
++            $value = trim((string) $value);
++            $current = $DB->get_record(self::TABLE, ['companyid' => $companyid, 'name' => $name]);
++            if ($value === '') {
++                $DB->delete_records(self::TABLE, ['companyid' => $companyid, 'name' => $name]);
++            } else if ($current) {
++                if ((string) $current->value !== $value) {
++                    $DB->set_field(self::TABLE, 'value', $value, ['id' => $current->id]);
++                }
++            } else {
++                $DB->insert_record(self::TABLE, (object) ['companyid' => $companyid, 'name' => $name, 'value' => $value]);
+-        return (object) $values;
+-    }
+-
+-    /**
+-     * Saves settings of the own statement of an IOMAD company; the others it holds stay.
+-     *
+-     * @param int $companyid Company.
+-     * @param array $values Settings by name ({@see self::names()}).
+-     */
+-    public static function save_company(int $companyid, array $values): void {
+-        $own = array_intersect_key($values, array_flip(self::names())) + (array) self::values($companyid);
+-        if (array_filter($own, fn($value) => $value !== '')) {
+-            set_config(self::company_setting($companyid), json_encode($own), 'local_epurea11y');
+-        } else {
+-            unset_config(self::company_setting($companyid), 'local_epurea11y');
+-        }
++    }
++
++    /**
++     * Every statement kept: the platform and the IOMAD companies that have one.
++     *
++     * @return array<int, array<string, string>> By company (0 for the platform), its settings that are not empty.
++     */
++    public static function all(): array {
++        global $DB;
++        $all = [];
++        foreach ($DB->get_recordset(self::TABLE, null, 'companyid, name') as $record) {
++            if (in_array($record->name, self::names(), true) && trim((string) $record->value) !== '') {
++                $all[(int) $record->companyid][$record->name] = trim((string) $record->value);
++            }
++        }
++        return $all;
+-        $company = company_style::current_company();
++        $company = iomad::current_company();
++    }
++
++    /**
++     * Whether the plugin shows the mention and the link of the statement on a page: the statement published, and the
++     * page not drawn by the theme Épure, which shows its own (the same statement, {@see sync}).
++     *
++     * @param \moodle_page $page Page.
++     * @return bool
++     */
++    public static function shown(\moodle_page $page): bool {
++        return !during_initial_install() && !sync::epure_page($page) && self::enabled();
+-            // The guide of the profiles of the display preferences, where the button « Aa » is on.
+-            'profilesguideurl' => a11y::panel_enabled() ? a11y::profiles_guide_url()->out(false) : '',
+-                fn($i) => get_string(sprintf('a11ystatement_measure_%02d', $i), 'local_epurea11y'),
++                fn($i) => get_string(sprintf('statementmeasure_%02d', $i), 'local_epurea11y'),
+-        global $CFG;
+-        if (!empty($CFG->supportemail)) {
+-            return \html_writer::link('mailto:' . $CFG->supportemail, s($CFG->supportemail));
+-        }
+-        $url = new \moodle_url('/user/contactsitesupport.php');
+-        return \html_writer::link($url, get_string('contactsitesupport', 'admin'));
++        global $CFG, $OUTPUT;
++        $link = !empty($CFG->supportemail)
++            ? ['url' => 'mailto:' . $CFG->supportemail, 'label' => $CFG->supportemail]
++            : ['url' => (new \moodle_url('/user/contactsitesupport.php'))->out(false),
++                'label' => get_string('contactsitesupport', 'admin')];
++        return $OUTPUT->render_from_template('local_epurea11y/link', $link);
+
+== classes/course_accessibility.php
+-     * Whether the guide is on: chosen in the settings of the site, or for the IOMAD company of the user. Off by
+-     * default: not all organisations must meet the criteria of the RGAA.
++     * Whether the guide is on: chosen in the settings of the plugin (on once installed), and not already given by the
++     * theme Épure, whose own guide then answers ({@see self::theme_guide()}).
+-        return get_config('local_epurea11y', 'enabled') !== false && company_style::enabled('courseaccessibility');
+-    }
+-
+-    /**
+-     * Adds the guide to the menu of a course (« More »), for its teachers, with Épure.
++        return get_config('local_epurea11y', 'enabled') !== '0' && !self::theme_guide();
++    }
++
++    /**
++     * Whether the theme Épure is installed with its own guide « Accessibility of the course » on (for the site or for an
++     * IOMAD company): the plugin then stays silent, so that the teachers do not find two guides, two checks under the
++     * editors and two figures in edit mode. The confirmations and the scores stay the same in both ({@see sync}).
++     *
++     * @return bool
++     */
++    public static function theme_guide(): bool {
++        return \core_component::get_component_directory('theme_epure') !== null
++            && get_config('theme_epure', 'version') !== false && sync::theme_config_on();
++    }
++
++    /**
++     * Adds the guide to the menu of a course (« More »), for its teachers, whatever the theme.
+-        if (
+-            !$context instanceof \context_course || during_initial_install() || !hook_callbacks::epure_page()
+-                || !self::can_use($context)
+-        ) {
++        if (!$context instanceof \context_course || during_initial_install() || !self::can_use($context)) {
+-            'epureaccessibility',
++            'localepurea11y',
+-            // Its score on the management dashboard is computed again a moment later.
++            // Its score on the page of the scores of the courses is computed again a moment later.
+-            $state = ['class' => 'ok', 'icon' => 'fa-check', 'text' => get_string('courseaccessibility_state_ok', 'local_epurea11y')];
++            $state = [
++                'class' => 'ok', 'icon' => 'fa-check',
++                'text' => get_string('courseaccessibility_state_ok', 'local_epurea11y'),
++            ];
+
+== classes/document_check.php
+-        if ($xml === '') {
++        // A document of an office suite declares no type: one that does (to declare entities, read elsewhere or swell)
++        // is not read.
++        if ($xml === '' || stripos($xml, '<!DOCTYPE') !== false) {
+
+== classes/external/document_text.php
+-        return ['html' => $output->render_from_template('local_epurea11y/document_text', \local_epurea11y\document_text::export($text))];
++        $export = \local_epurea11y\document_text::export($text);
++        return ['html' => $output->render_from_template('local_epurea11y/document_text', $export)];
+
+== classes/file_preview.php
+-        // The documents of an office suite: their text, read by the theme (local_epurea11y\document_text).
++        // The documents of an office suite: their text, read by the plugin (local_epurea11y\document_text).
++     * Whether the plugin opens the files in its preview on a page: on in its settings, and the page not drawn by the
++     * theme Épure, which has its own ({@see sync::epure_page()}).
++     *
++     * @param \moodle_page $page Page.
++     * @return bool
++     */
++    public static function enabled(\moodle_page $page): bool {
++        return get_config('local_epurea11y', 'filepreview') !== '0' && !sync::epure_page($page);
++    }
++
++    /**
+-        return str_starts_with((string) $page->pagetype, 'course-view-') && !empty($page->course->id)
++        return self::enabled($page) && str_starts_with((string) $page->pagetype, 'course-view-') && !empty($page->course->id)
+
+== classes/form/a11y_statement_form.php
+- * One step of the accessibility statement, filled step by step: the settings of the step (the same as in the
+- * Accessibility tab of the theme), with what the RGAA asks for above them.
++ * One step of the accessibility statement, filled step by step: the settings of the step, with what the RGAA asks for above them.
++        global $OUTPUT;
+-        $mform->addElement('html', \html_writer::div(
+-            accessibility_statement::string('a11ywizard_' . $key . '_intro'),
+-            'epure-a11ywizard-intro'
+-        ));
++        $mform->addElement('html', $OUTPUT->render_from_template('local_epurea11y/statement_form_note', [
++            'text' => accessibility_statement::string('a11ywizard_' . $key . '_intro'),
++            'info' => false,
++        ]));
+-            // The rate of the audit, as a reminder: the status comes from it, the theme does not compute it.
++            // The rate of the audit, as a reminder: the status comes from it, the plugin does not compute it.
+-            $mform->addElement('html', \html_writer::div(
+-                $rate === '' ? accessibility_statement::string('a11ywizard_norate')
++            $mform->addElement('html', $OUTPUT->render_from_template('local_epurea11y/statement_form_note', [
++                'text' => $rate === '' ? accessibility_statement::string('a11ywizard_norate')
+-                'alert alert-info'
+-            ));
++                'info' => true,
++            ]));
+
+== classes/iomad.php
++    /** @var \stdClass|false|null The company of the page, once known: false when none. */
++    protected static $current = null;
++
++        self::$current = null;
++    }
++
++    /**
++     * The IOMAD company of the page: the company of the user, or, before logging in, the company whose login page was
++     * opened (its address or its code, remembered by IOMAD in the session).
++     *
++     * @return \stdClass|null
++     */
++    public static function current_company(): ?\stdClass {
++        global $SESSION;
++        if (self::$current === null) {
++            self::$current = false;
++            if (self::installed() && !during_initial_install()) {
++                if (isloggedin() && !isguestuser()) {
++                    self::$current = self::company(self::my_companyid()) ?? false;
++                } else if ($companyid = (int) ($SESSION->company->id ?? 0)) {
++                    self::$current = self::company($companyid) ?? false;
++                }
++            }
++        }
++        return self::$current ?: null;
+
+== coverage.php
++// Open to all, unless the site asks every visitor to log in.
++if (!empty($CFG->forcelogin)) {
++    require_login(null, false);
++}
++
+-    $columns = ['number' => get_string('coverage_grid_criterion', 'local_epurea11y'),
+-        'title' => get_string('coverage_grid_title', 'local_epurea11y'), 'owner' => get_string('coverage_grid_who', 'local_epurea11y'),
+-        'state' => get_string('coverage_grid_state', 'local_epurea11y'), 'note' => get_string('coverage_grid_remark', 'local_epurea11y')];
++    $columns = [
++        'number' => get_string('coverage_grid_criterion', 'local_epurea11y'),
++        'title' => get_string('coverage_grid_title', 'local_epurea11y'),
++        'owner' => get_string('coverage_grid_who', 'local_epurea11y'),
++        'state' => get_string('coverage_grid_state', 'local_epurea11y'),
++        'note' => get_string('coverage_grid_remark', 'local_epurea11y'),
++    ];
+
+== scores_download.php
+- * Download of the accessibility of all the courses of the management dashboard ({@see \local_epurea11y\accessibility_scores}),
+- * of a category or of an IOMAD company, in a format of Moodle: each course with its score, its mistakes by severity and
++ * Download of the accessibility of all the courses ({@see \local_epurea11y\accessibility_scores}), or of a category, in
++ * a format of Moodle: each course with its score, its mistakes by severity and
+-use local_epurea11y\management;
+-$companyid = optional_param('companyid', 0, PARAM_INT);
+-if (!management::visible_to($companyid, (int) $USER->id) || !accessibility_scores::shown($companyid)) {
+-    throw new required_capability_exception($context, management::CAPABILITY, 'nopermissions', '');
+-}
++require_capability('local/epurea11y:viewscores', $context);
+-$latest = array_values(accessibility_scores::latest($categoryid, $companyid));
++$latest = array_values(accessibility_scores::latest($categoryid));
+-$campuses = !$companyid && iomad::installed()
++$campuses = iomad::installed()
+
+== statement.php
++// Who changes the appearance of an IOMAD company without a statement of its own yet finds where to fill it.
++$company = \local_epurea11y\iomad::current_company();
++$data['company'] = $data['company'] ?? '';
++$data['companyedit'] = $company && !$companyid && accessibility_statement::can_edit((int) $company->id) ? [
++    'text' => get_string('companya11ystatement', 'local_epurea11y', format_string($company->name)),
++    'url' => accessibility_statement::edit_url(1, (int) $company->id)->out(false),
++] : null;
+
+== statement_edit.php
+- * accessible and the contact. The settings are those of the Accessibility tab of the theme; with companyid, the own
+- * statement of an IOMAD company, for those who change its appearance.
++ * accessible and the contact. With companyid, the own statement of an IOMAD company, for those who change its
++ * appearance.
+-    if ($companyid) {
+-        accessibility_statement::save_company($companyid, $values);
+-    } else {
+-        foreach ($values as $name => $value) {
+-            set_config($name, $value, 'local_epurea11y');
+-        }
+-    }
++    accessibility_statement::save($companyid, $values);
+-$items = '';
++$steps = [];
+-    $title = get_string('a11ywizard_' . $key, 'local_epurea11y');
+-    $items .= html_writer::tag('li', $i + 1 === $step
+-        ? html_writer::span($title, '', ['aria-current' => 'step'])
+-        : html_writer::link(accessibility_statement::edit_url($i + 1, $companyid), $title));
++    $steps[] = [
++        'title' => get_string('a11ywizard_' . $key, 'local_epurea11y'),
++        'url' => accessibility_statement::edit_url($i + 1, $companyid)->out(false),
++        'current' => $i + 1 === $step,
++    ];
+-echo html_writer::tag('ol', $items, ['class' => 'epure-a11ywizard-steps']);
+-// The model of the statement, from the country of the site.
+-echo html_writer::tag('p', accessibility_statement::model_note(), ['class' => 'epure-a11ywizard-model']);
+-if ($companyid) {
++echo $OUTPUT->render_from_template('local_epurea11y/statement_wizard', [
++    'steps' => $steps,
++    // The model of the statement, from the country of the site.
++    'modelnote' => accessibility_statement::model_note(),
+-    echo html_writer::tag('p', get_string('a11ywizard_company_note', 'local_epurea11y'), ['class' => 'epure-a11ywizard-model']);
+-}
+-echo $OUTPUT->heading(get_string('a11ywizard_step', 'local_epurea11y', (object) [
+-    'step' => $step,
+-    'total' => $total,
+-    'title' => get_string('a11ywizard_' . $keys[$step - 1], 'local_epurea11y'),
+-]), 3);
+-$form->display();
+-echo html_writer::div(
+-    html_writer::link(
+-        accessibility_statement::url(accessibility_statement::status($companyid) !== null ? $companyid : 0),
+-        get_string('a11ywizard_view', 'local_epurea11y')
+-    ),
+-    'epure-a11ywizard-view'
+-);
++    'companynote' => (bool) $companyid,
++    'stepheading' => get_string('a11ywizard_step', 'local_epurea11y', (object) [
++        'step' => $step,
++        'total' => $total,
++        'title' => get_string('a11ywizard_' . $keys[$step - 1], 'local_epurea11y'),
++    ]),
++    'form' => $form->render(),
++    'viewurl' => accessibility_statement::url(accessibility_statement::status($companyid) !== null ? $companyid : 0)
++        ->out(false),
++]);
+
+== templates/accessibility_statement.mustache
+-        "measures": ["Every function can be used with the keyboard."], "editurl": "", "coverageurl": "#", "profilesguideurl": "#"
++        "measures": ["Every function can be used with the keyboard."], "editurl": "", "coverageurl": "#", "companyedit": null
++    {{#companyedit}}
++        <p class="d-print-none">{{text}} <a href="{{url}}">{{#str}}companya11ystatement_edit, local_epurea11y{{/str}}</a></p>
++    {{/companyedit}}
+-        {{#profilesguideurl}}<p><a href="{{profilesguideurl}}">{{#str}}profilesguide_link, local_epurea11y{{/str}}</a></p>{{/profilesguideurl}}
+-    document.querySelectorAll('[data-action="epure-a11y-print"]').forEach(function(button) {
+-        button.addEventListener('click', function() {
+-            window.print();
+-        });
++    require(['local_epurea11y/print'], function(print) {
++        print.init('epure-a11y-print');
+
+== templates/checklist.mustache
+-    document.querySelectorAll('[data-action="epure-checklist-print"]').forEach(function(button) {
+-        button.addEventListener('click', function() {
+-            window.print();
+-        });
++    require(['local_epurea11y/print'], function(print) {
++        print.init('epure-checklist-print');
+
+== templates/course_accessibility.mustache
+-    // The filter: only the parts with a mistake of this severity, or with points to confirm; a section without any
+-    // part left is hidden too. The number of parts shown is told.
+-    document.querySelectorAll('.epure-a11yguide-filter').forEach(function(filter) {
+-        var guide = filter.closest('.epure-a11yguide');
+-        var status = filter.querySelector('[data-region="epure-a11yguide-filter-status"]');
+-        filter.addEventListener('change', function() {
+-            var value = filter.querySelector('input:checked').value;
+-            var shown = 0;
+-            guide.querySelectorAll('.epure-a11yguide-part').forEach(function(part) {
+-                var levels = (part.getAttribute('data-levels') || '').split(' ');
+-                part.hidden = value !== '' && levels.indexOf(value) === -1;
+-                shown += part.hidden ? 0 : 1;
+-            });
+-            guide.querySelectorAll('.epure-a11yguide-section').forEach(function(section) {
+-                section.hidden = !section.querySelector('.epure-a11yguide-part:not([hidden])');
+-            });
+-            status.textContent = filter.getAttribute('data-shown').replace('{$a}', shown);
+-        });
+-    });
+-    document.querySelectorAll('[data-action="epure-a11yguide-print"]').forEach(function(button) {
+-        button.addEventListener('click', function() {
+-            window.print();
+-        });
++    require(['local_epurea11y/guide_filter', 'local_epurea11y/print'], function(filter, print) {
++        filter.init();
++        print.init('epure-a11yguide-print');
+
+== templates/coverage.mustache
+-        "statementurl": "#", "isrgaa": true,
++        "statementurl": "#", "notepure": "", "isrgaa": true,
++    {{#notepure}}<div class="alert alert-info">{{notepure}}</div>{{/notepure}}
+-    <p><a href="{{statementurl}}">{{#str}}coverage_statement_link, local_epurea11y{{/str}}</a></p>
++    {{#statementurl}}<p><a href="{{statementurl}}">{{#str}}coverage_statement_link, local_epurea11y{{/str}}</a></p>{{/statementurl}}
+
+== tests/accessibility_scores_test.php
+- * Tests of the scores of accessibility of the courses, week by week, for the management dashboard.
++ * Tests of the scores of accessibility of the courses, week by week.
+-        $this->assertStringContainsString('courseaccessibility.php', $export['courses'][0]['url']);
++        $this->assertStringContainsString('/local/epurea11y/index.php', $export['courses'][0]['url']);
+-        $this->assertStringContainsString('a11yscores_download.php', $export['download']);
++        $this->assertStringContainsString('scores_download.php', $export['download']);
+-        $this->assertNull(management::export(time())['accessibility']);
+-        // The site off, an IOMAD company that turned the guide on for itself: the scores are computed, its dashboard
+-        // shows them, and so does the one of the platform.
+-        set_config('companystyle_5', json_encode(['courseaccessibility' => 'show']), 'local_epurea11y');
+-        $this->assertTrue(accessibility_scores::active());
+-        $this->assertTrue(accessibility_scores::shown(5));
+-        $this->assertTrue(accessibility_scores::shown(0));
+-        $this->assertFalse(accessibility_scores::shown(6));
+-        unset_config('companystyle_5', 'local_epurea11y');
+-        $this->assertFalse(accessibility_scores::active());
++        // The theme Épure with its own guide on: the plugin leaves the scores to it.
++        set_config('enabled', '1', 'local_epurea11y');
++        if (\core_component::get_component_directory('theme_epure') !== null) {
++            set_config('courseaccessibility', '1', 'theme_epure');
++            $this->assertFalse(accessibility_scores::active());
++            set_config('courseaccessibility', '0', 'theme_epure');
++        }
+-        $this->assertTrue(management::export(time())['accessibility']['hasdata']);
++        $this->assertTrue(accessibility_scores::export(time())['hasdata']);
+-        $this->assertContains(get_string('a11yhealth_read', 'local_epurea11y', (object) ['read' => 2, 'total' => 2]), $health['lines']);
++        $read = get_string('a11yhealth_read', 'local_epurea11y', (object) ['read' => 2, 'total' => 2]);
++        $this->assertContains($read, $health['lines']);
+
+== tests/accessibility_statement_test.php
+- * Tests of the accessibility statement: the one of the platform, and the own statement of an IOMAD company.
++ * Tests of the accessibility statement: its content, its model by country, its form step by step, and its mention.
++ * @category   test
++ * @covers     \local_epurea11y\form\a11y_statement_form
+-     * The statement of the platform: its settings, its status, its address without a company.
+-     */
+-    public function test_platform(): void {
+-        $this->resetAfterTest();
+-        $this->assertNull(accessibility_statement::status(0));
+-        set_config('a11ystatus', 'partial', 'local_epurea11y');
+-        set_config('a11yentity', 'Clinique des Tilleuls', 'local_epurea11y');
+-        $this->assertSame('partial', accessibility_statement::status(0));
+-        $this->assertSame('Clinique des Tilleuls', accessibility_statement::values(0)->a11yentity);
+-        $this->assertSame(accessibility_statement::names(), array_keys((array) accessibility_statement::values(0)));
+-        // No company on the page: the statement of the platform applies.
+-        $this->assertSame(0, accessibility_statement::company());
++     * The statement is only published once a compliance status is chosen.
++     */
++    public function test_statement(): void {
++        $this->resetAfterTest();
++        $this->assertFalse(accessibility_statement::enabled());
++        $this->assertFalse(accessibility_statement::export()['published']);
++
++        accessibility_statement::write(0, ['a11ystatus' => 'partial']);
++        accessibility_statement::write(0, ['a11yentity' => 'Clinique des Tilleuls']);
++        accessibility_statement::write(0, ['a11yrate' => '75 %']);
++        accessibility_statement::write(0, ['a11ynoncompliant' => "- Some PDF documents"]);
+-        $this->assertStringNotContainsString('companyid', accessibility_statement::url()->out(false));
+-        $this->assertSame('Clinique des Tilleuls', accessibility_statement::export(0)['entity']);
+-        $this->assertSame('', accessibility_statement::export(0)['company']);
+-    }
+-
+-    /**
+-     * The own statement of a company is kept apart: saved step by step, the other settings of the platform untouched,
+-     * forgotten once emptied; without IOMAD, no company has one.
+-     */
+-    public function test_company_values(): void {
+-        $this->resetAfterTest();
+-        set_config('a11ystatus', 'partial', 'local_epurea11y');
+-        accessibility_statement::save_company(7, ['a11yentity' => 'Clinique du Parc', 'a11ystatementdate' => '19/11/2026']);
+-        accessibility_statement::save_company(7, ['a11ystatus' => 'full', 'unknown' => 'x']);
+-        $values = accessibility_statement::values(7);
+-        $this->assertSame('Clinique du Parc', $values->a11yentity);
+-        $this->assertSame('19/11/2026', $values->a11ystatementdate);
+-        $this->assertSame('full', accessibility_statement::status(7));
+-        $this->assertFalse(property_exists($values, 'unknown'));
+-        $this->assertSame('partial', accessibility_statement::status(0));
+-        $this->assertSame('', accessibility_statement::values(8)->a11yentity);
+-        $this->assertStringContainsString('companyid=7', accessibility_statement::url(7)->out(false));
+-        $this->assertStringContainsString('companyid=7', accessibility_statement::edit_url(2, 7)->out(false));
+-
+-        // Emptied: the setting is forgotten.
+-        accessibility_statement::save_company(7, array_fill_keys(accessibility_statement::names(), ''));
+-        $this->assertFalse(get_config('local_epurea11y', accessibility_statement::company_setting(7)));
+-        $this->assertNull(accessibility_statement::status(7));
+-
+-        if (!iomad::installed()) {
+-            $this->assertFalse(accessibility_statement::company_exists(7));
+-            $this->setAdminUser();
+-            $this->assertFalse(accessibility_statement::can_edit(7));
+-            $this->assertTrue(accessibility_statement::can_edit(0));
++
++        $statement = accessibility_statement::export();
++        $this->assertTrue($statement['published']);
++        $this->assertSame('Clinique des Tilleuls', $statement['entity']);
++        $this->assertTrue($statement['hasaudit']);
++        $this->assertSame(get_string('a11ystatus_partial', 'local_epurea11y'), $statement['status']);
++        $this->assertStringContainsString('<li>Some PDF documents</li>', $statement['noncompliant']);
++        $this->assertSame('', $statement['derogations']);
++        $this->assertCount(accessibility_statement::MEASURES, $statement['measures']);
++        // Without a contact, the support email is given, else the support form.
++        set_config('supportemail', 'support@example.com');
++        $this->assertStringContainsString('mailto:support@example.com', accessibility_statement::export()['contact']);
++        set_config('supportemail', '');
++        $this->assertStringContainsString('contactsitesupport.php', accessibility_statement::export()['contact']);
++
++        // An email address entered as contact becomes a link.
++        accessibility_statement::write(0, ['a11ycontact' => 'Écrire à eric@example.fr']);
++        $this->assertStringContainsString('href="mailto:eric@example.fr"', accessibility_statement::export()['contact']);
++
++        accessibility_statement::write(0, ['a11ystatus' => 'other']);
++        $this->assertFalse(accessibility_statement::enabled());
++    }
++
++    /**
++     * The model of the statement follows the default country of the site: France (and without a country), the
++     * European Union and the EEA, elsewhere.
++     */
++    public function test_statement_model(): void {
++        global $CFG;
++        $this->resetAfterTest();
++        accessibility_statement::write(0, ['a11ystatus' => 'partial']);
++        accessibility_statement::write(0, ['a11yentity' => 'Clinique des Tilleuls']);
++        accessibility_statement::write(0, ['a11yrate' => '75 %']);
++
++        $models = ['' => 'fr', 'FR' => 'fr', 'RE' => 'fr', 'BE' => 'eu', 'NO' => 'eu', 'CH' => 'world', 'CA' => 'world'];
++        foreach ($models as $country => $model) {
++            $CFG->country = $country;
++            $this->assertSame($model, accessibility_statement::model(), $country);
+-    }
+-
+-    /**
+-     * With IOMAD: the statement of a company, with its name; its form for an administrator; the page of a company
+-     * without a statement of its own shows the one of the platform.
+-     */
+-    public function test_company_statement(): void {
+-        global $DB;
+-        if (!iomad::installed()) {
+-            $this->markTestSkipped('IOMAD is not installed.');
++
++        // France: the RGAA, the Défenseur des droits.
++        $CFG->country = 'FR';
++        $statement = accessibility_statement::export();
++        $this->assertSame(get_string('a11ystatement_status_partial', 'local_epurea11y'), $statement['statusphrase']);
++        $this->assertSame(get_string('a11ystatement_intro', 'local_epurea11y', 'Clinique des Tilleuls'), $statement['intro']);
++        $this->assertTrue($statement['france']);
++        $this->assertNotSame('', $statement['remedies']);
++        $this->assertStringContainsString(get_string('a11ymodel_nocountry', 'local_epurea11y'), (function () {
++            global $CFG;
++            $CFG->country = '';
++            return accessibility_statement::model_note();
++        })());
++
++        // Belgium: the standard EN 301 549, the body of the country.
++        $CFG->country = 'BE';
++        $statement = accessibility_statement::export();
++        $this->assertSame(get_string('a11ystatement_status_partial_eu', 'local_epurea11y'), $statement['statusphrase']);
++        $this->assertSame(get_string('a11ystatement_rate_eu', 'local_epurea11y', '75 %'), $statement['ratetext']);
++        $this->assertFalse($statement['france']);
++        $this->assertSame(get_string('a11ystatement_remedies_text_eu', 'local_epurea11y'), $statement['remedies']);
++
++        // Switzerland: the WCAG 2.1 AA, no remedies set by the theme.
++        $CFG->country = 'CH';
++        $statement = accessibility_statement::export();
++        $this->assertSame(get_string('a11ystatement_status_partial_world', 'local_epurea11y'), $statement['statusphrase']);
++        $this->assertSame(get_string('a11ystatement_intro_world', 'local_epurea11y', 'Clinique des Tilleuls'), $statement['intro']);
++        $this->assertSame('', $statement['remedies']);
++        // A string without a variant is the French one.
++        $feedback = get_string('a11ystatement_feedback', 'local_epurea11y');
++        $this->assertSame($feedback, accessibility_statement::string('a11ystatement_feedback'));
++        $this->assertStringContainsString('locationsettings', accessibility_statement::model_note());
++
++        // Non compliant after an audit: the statement does not say that no audit was carried out; without an audit, it
++        // says so.
++        global $OUTPUT;
++        $noaudit = get_string('a11ystatement_noaudit', 'local_epurea11y');
++        foreach (['', '_eu', '_world'] as $suffix) {
++            $this->assertStringNotContainsString('audit', get_string('a11ystatement_status_none' . $suffix, 'local_epurea11y'));
++        accessibility_statement::write(0, ['a11ystatus' => 'none']);
++        accessibility_statement::write(0, ['a11yrate' => '30 %']);
++        $html = $OUTPUT->render_from_template('local_epurea11y/accessibility_statement', accessibility_statement::export());
++        $this->assertStringNotContainsString($noaudit, $html);
++        accessibility_statement::write(0, ['a11yrate' => '']);
++        $html = $OUTPUT->render_from_template('local_epurea11y/accessibility_statement', accessibility_statement::export());
++        $this->assertStringContainsString($noaudit, $html);
++    }
++
++    /**
++     * The statement filled step by step: its steps hold all its settings, and each step saves its own only.
++     */
++    public function test_statement_steps(): void {
++        global $CFG;
++        require_once($CFG->libdir . '/formslib.php');
++        // The steps hold every setting of the statement, each once.
++        $names = array_merge(...array_values(accessibility_statement::STEPS));
++        $texts = array_map(fn($name) => 'a11y' . $name, accessibility_statement::TEXTS);
++        $fields = ['a11ystatus', 'a11yentity', 'a11yrate', 'a11yauditor', 'a11yauditdate', 'a11ystatementdate'];
++        $expected = array_merge($fields, $texts);
++        sort($names);
++        sort($expected);
++        $this->assertSame($expected, $names);
++
++        // The values of a step only, trimmed; an unknown status leaves the statement unpublished.
++        $data = (object) ['step' => 3, 'a11ystatus' => 'perfect', 'a11yentity' => 'Other'];
++        $this->assertSame(['a11ystatus' => ''], form\a11y_statement_form::values_from($data));
++        $data = (object) ['step' => 1, 'a11yentity' => '  Clinique  ', 'a11ystatementdate' => '30 October 2026'];
++        $values = form\a11y_statement_form::values_from($data);
++        $this->assertSame(['a11yentity' => 'Clinique', 'a11ystatementdate' => '30 October 2026'], $values);
++        $this->assertSame('2', accessibility_statement::edit_url(2)->get_param('step'));
++    }
++
++    /**
++     * Each step of the guided form shows its settings, with their current values.
++     */
++    public function test_statement_form(): void {
+-        $category = $this->getDataGenerator()->create_category();
+-        $companyid = (int) $DB->insert_record(iomad::table('company'), ['name' => 'Clinique du Parc', 'shortname' => 'parc',
+-            'city' => 'Lyon', 'country' => 'FR', 'theme' => 'epure', 'category' => $category->id]);
+-        $this->assertTrue(accessibility_statement::company_exists($companyid));
+-        $this->assertTrue(accessibility_statement::can_edit($companyid));
+-
+-        accessibility_statement::save_company($companyid, ['a11ystatus' => 'none']);
+-        $export = accessibility_statement::export($companyid);
+-        $this->assertTrue($export['published']);
+-        $this->assertSame('Clinique du Parc', $export['entity']);
+-        $this->assertSame('Clinique du Parc', $export['company']);
+-        $this->assertSame(get_string('a11ystatus_none', 'local_epurea11y'), $export['status']);
++        accessibility_statement::write(0, ['a11yrate' => '78 %']);
++        foreach (array_keys(accessibility_statement::STEPS) as $i => $key) {
++            $form = new form\a11y_statement_form(null, ['step' => $i + 1]);
++            $html = $form->render();
++            foreach (accessibility_statement::STEPS[$key] as $name) {
++                $this->assertStringContainsString('name="' . $name . '"', $html, $name);
++            }
++        }
++        $html = (new form\a11y_statement_form(null, ['step' => 3]))->render();
++        $this->assertStringContainsString(get_string('a11ywizard_rate', 'local_epurea11y', '78 %'), $html);
++    }
++
++    /**
++     * The settings are kept in the table of the plugin, a row per setting filled: an empty one is removed, an IOMAD
++     * company has its own; a published statement is shown with its mention and its link, but not on a page of Épure.
++     */
++    public function test_storage_and_mention(): void {
++        global $DB, $PAGE;
++        $this->resetAfterTest();
++        accessibility_statement::write(0, ['a11yentity' => ' Clinique ', 'a11ystatus' => 'full', 'unknown' => 'x']);
++        accessibility_statement::write(7, ['a11yentity' => 'Company']);
++        $this->assertSame(3, $DB->count_records(accessibility_statement::TABLE));
++        $this->assertSame('Clinique', accessibility_statement::values()->a11yentity);
++        $this->assertSame('Company', accessibility_statement::values(7)->a11yentity);
++        $this->assertSame('', accessibility_statement::values(7)->a11ystatus);
++        $this->assertSame(
++            [0 => ['a11yentity' => 'Clinique', 'a11ystatus' => 'full'], 7 => ['a11yentity' => 'Company']],
++            accessibility_statement::all()
++        );
++        accessibility_statement::write(0, ['a11yentity' => '']);
++        $this->assertSame(2, $DB->count_records(accessibility_statement::TABLE));
++
++        $PAGE->set_url('/');
++        $this->assertTrue(accessibility_statement::shown($PAGE));
++        $mention = accessibility_statement::mention();
++        $this->assertSame(get_string('a11ystatus_full', 'local_epurea11y'), $mention['status']);
++        $this->assertStringContainsString('/local/epurea11y/statement.php', $mention['url']);
++        accessibility_statement::write(0, ['a11ystatus' => '']);
++        $this->assertFalse(accessibility_statement::shown($PAGE));
