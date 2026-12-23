@@ -156,6 +156,37 @@ HEADER = '''/**
 '''
 
 FOOTER = '''
+/* The address of the statement in the settings, a long word: it goes to the line at 320 pixels (WCAG 1.4.10). */
+.local-epurea11y-statementsettings {
+    overflow-wrap: anywhere;
+}
+
+/* The link to the statement in the footer, alone on its line: a target of 24 pixels high (WCAG 2.5.8). */
+.epure-a11y-footer-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+}
+
+/* The dark mode of Boost (Moodle 5.2 and later, data-bs-theme="dark"): the fallbacks above are for a light page, so
+   there they take the colours of Bootstrap for the mode (WCAG 1.4.3). Épure always shows its pages in light mode
+   (data-bs-theme="light"), with its own colours and its own dark display: nothing changes with it. */
+[data-bs-theme="dark"] {
+    --epure-ink: var(--bs-body-color);
+    --epure-ink-muted: var(--bs-secondary-color);
+    --epure-state-ink: var(--bs-body-color);
+    --epure-surface: var(--bs-body-bg);
+    --epure-surface-muted: var(--bs-tertiary-bg);
+    --epure-state-bg: var(--bs-tertiary-bg);
+    --epure-border: var(--bs-border-color);
+    --epure-brand-soft: var(--bs-primary-bg-subtle);
+    --epure-state-done: #75c98e;
+    --epure-state-done-soft: #12301c;
+    --epure-state-late: #ff8a80;
+    --epure-state-late-soft: #3b1513;
+    --epure-state-soon: #ffb74d;
+    --epure-state-soon-soft: #3a2600;
+}
 /* The line of the guide under the header of a course in edit mode, with any theme. */
 .local-epurea11y-editbar {
     margin: 0 0 1rem;
