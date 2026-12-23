@@ -16,7 +16,7 @@ import shutil
 import subprocess
 import sys
 
-THEME = os.path.abspath(sys.argv[1])
+THEME = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
 REPORT = sys.argv[2] if len(sys.argv) > 2 else None
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 REF = os.path.join(PLUGIN, 'tools', 'theme_epure.ref')
@@ -74,6 +74,14 @@ PREFIXES = ('courseaccessibility', 'contentcheck_', 'coverage', 'checklist', 'a1
 # (statementmeasure_01 to 07).
 EXCLUDED = ('a11ystatement_measure_',)
 
+# The settings of the guide, as the plugin names them: switched on by courseaccessibility in the theme, by enabled in the
+# plugin. Applied before RENAMES, which would rename the component first.
+SETTINGS = [
+    (r"get_config\('theme_epure', 'courseaccessibility'\)", "get_config('local_epurea11y', 'enabled')"),
+    (r"set_config\('courseaccessibility', ([^,()]+), 'theme_epure'\)", r"set_config('enabled', \1, 'local_epurea11y')"),
+    (r"unset_config\('courseaccessibility', 'theme_epure'\)", "unset_config('enabled', 'local_epurea11y')"),
+]
+
 RENAMES = [
     ('theme_epure_a11ycheck', 'local_epurea11y_check'),
     ('theme_epure_a11yscore', 'local_epurea11y_score'),
@@ -91,6 +99,8 @@ RENAMES = [
 
 def transform(text, path=''):
     """The text of the theme as the plugin names it."""
+    for pattern, replacement in SETTINGS:
+        text = re.sub(pattern, replacement, text)
     for old, new in RENAMES:
         text = text.replace(old, new)
     if path in ('classes/content_colours.php', 'classes/document_style.php'):
@@ -204,6 +214,9 @@ def main():
     if watched:
         report += ['', 'Changed in the theme, to look at by hand (the plugin has its own version of them):', '']
         report += ['- `%s`' % p for p in watched]
+    report += ['', 'The CI job « Parity with the theme Épure » (tools/parity.py) checks that the plugin differs from the '
+               'theme only as tools/divergences.txt declares: once the conflicts are settled, a difference on purpose '
+               'is declared with `python3 tools/parity.py <theme> --update`.']
     js = [p for p in FILES.values() if p.startswith('amd/src/')]
     report += ['', 'The JavaScript (%s) is built again by the workflow (grunt amd).' % ', '.join(js)]
     open(REF, 'w').write(new + '\n')
