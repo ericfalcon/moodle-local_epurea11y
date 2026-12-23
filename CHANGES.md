@@ -10,6 +10,11 @@
   « & » no longer show « &amp; » in the list of the categories.
 - The guide « Accessibility of the course »: the three choices to mark a table (header, layout, as it is) are 24 pixels
   wide (WCAG 2.5.8), and its bar « Save » and « Cancel » stays within the screen of a phone (it went 8 pixels past it).
+- With the dark mode of Boost (Moodle 5.2 and later), the pages of the plugin take the colours of the mode: their muted
+  texts and their cards were made for a light page (WCAG 1.4.3).
+- The tables of the scores that scroll sideways on a phone take the focus, named by their heading (WCAG 2.1.1).
+- The address of the statement in the settings goes to the line on a phone (WCAG 1.4.10), and the link to the statement
+  in the footer is 24 pixels high (WCAG 2.5.8).
 
 ## 1.0.2 (2026-12-07)
 
