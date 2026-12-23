@@ -248,6 +248,77 @@ class iomad {
     }
 
     /**
+     * The companies of courses, by their names: on a dashboard of the whole platform, the campus of each course, as two
+     * courses of two companies often have the same name. A course of several companies gives their names in a list.
+     *
+     * @param int[] $courseids Courses.
+     * @return array<int, string> By course; none for a course of no company.
+     */
+    public static function course_companies(array $courseids): array {
+        global $DB;
+        if (!$courseids || !self::installed()) {
+            return [];
+        }
+        [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
+        $records = $DB->get_recordset_sql(
+            'SELECT cc.id, cc.courseid, co.name
+               FROM {' . self::table('company_course') . '} cc
+               JOIN {' . self::table('company') . "} co ON co.id = cc.companyid
+              WHERE cc.courseid {$insql}
+           ORDER BY co.name, cc.id",
+            $params
+        );
+        $names = [];
+        $context = \context_system::instance();
+        foreach ($records as $record) {
+            $names[(int) $record->courseid][] = format_string($record->name, true, ['context' => $context, 'escape' => false]);
+        }
+        $records->close();
+        return array_map(fn($list) => implode(', ', array_unique($list)), $names);
+    }
+
+    /**
+     * The companies of course categories, by their names: the company whose category is the category or one of its
+     * parents, the nearest.
+     *
+     * @param int[] $categoryids Categories.
+     * @return array<int, string> By category; none for a category of no company.
+     */
+    public static function category_companies(array $categoryids): array {
+        global $DB;
+        if (!$categoryids || !self::installed()) {
+            return [];
+        }
+        // The category of a company: coursecategoryid from IOMAD 5.1, category before.
+        $column = self::renamed() ? 'coursecategoryid' : 'category';
+        $companies = [];
+        $fields = "id, name, {$column} AS category";
+        $records = $DB->get_records_select(self::table('company'), "{$column} > 0", null, 'name, id', $fields);
+        foreach ($records as $company) {
+            $companies[(int) $company->category] ??= $company->name;
+        }
+        if (!$companies) {
+            return [];
+        }
+        [$insql, $params] = $DB->get_in_or_equal($categoryids, SQL_PARAMS_NAMED);
+        $context = \context_system::instance();
+        $names = [];
+        foreach ($DB->get_records_select_menu('course_categories', "id {$insql}", $params, '', 'id, path') as $id => $path) {
+            foreach (array_reverse(array_filter(explode('/', (string) $path))) as $ancestor) {
+                if (isset($companies[(int) $ancestor])) {
+                    $names[(int) $id] = format_string(
+                        $companies[(int) $ancestor],
+                        true,
+                        ['context' => $context, 'escape' => false]
+                    );
+                    break;
+                }
+            }
+        }
+        return $names;
+    }
+
+    /**
      * Whether a user manages a company (company or department manager, educator...): the company they work on is
      * theirs to choose in the IOMAD dashboard.
      *
