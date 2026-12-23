@@ -3,20 +3,24 @@
 
 The files of the guide are carried from the theme by tools/port_from_theme.py, renamed as the plugin names them
 (FILES, SETTINGS and RENAMES there). What the plugin changes on purpose (its own setting, no company style of the theme,
-the campus of IOMAD on the whole platform…) is declared in tools/divergences.txt: for each file, the lines of the theme,
-once renamed, that the plugin does not have (-) and the lines it has instead (+), without their place, so that a port
-that carries other changes of the theme does not move them.
+the campus of IOMAD on the whole platform…) is declared in tools/divergences.txt: for each file, the lines of the theme
+that the plugin does not have (-) and the lines it has instead (+), once the theme renamed as the plugin names things
+(in the words of the theme, the renames undone, a name forgotten in a port would read as the theme and hide); without
+their place, so that a port that carries other changes of the
+theme does not move them; and without the comments, whose wording changes from a port to another without changing what
+the code does (--comments keeps them).
 
 This script compares the theme at the commit of tools/theme_epure.ref, renamed, with the plugin, and fails when they
 differ otherwise than declared: a name forgotten in a port (a setting, an address, a table), a change of the theme lost,
 or a change of the plugin not declared. A change made on purpose is declared with --update, and the diff of
 tools/divergences.txt shows it in its pull request.
 
-Usage: tools/parity.py <checkout of moodle-theme_epure with its history> [--update]
+Usage: tools/parity.py <checkout of moodle-theme_epure with its history> [--update] [--comments]
 Exit status: 0 alike, 1 different from the declaration (or the declaration written again with --update).
 """
 import difflib
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,11 +28,13 @@ import port_from_theme as port  # noqa: E402
 
 DECLARED = os.path.join(port.PLUGIN, 'tools', 'divergences.txt')
 HEADER = ('# The differences of the plugin with the theme Épure, on purpose (tools/parity.py, checked by the CI).\n'
-          '# For each file: the lines of the theme, renamed, that the plugin does not have (-), and its own (+).\n'
-          '# Written again by: python3 tools/parity.py <theme> --update\n')
+          '# For each file, the theme renamed as the plugin names things: the lines of the theme that the plugin does\n'
+          '# not have (-), and its own (+); the comments left out. Again: python3 tools/parity.py <theme> --update\n')
+# A line of comment: a docblock, a comment of PHP or JavaScript, a comment of a template, or nothing.
+COMMENT = re.compile(r'^\s*(\*|//|/\*|#(?!\[)|\{\{!|$)')
 
 
-def divergences():
+def divergences(comments=False):
     """The differences of the plugin with the theme at the commit of the reference, file by file."""
     ref = open(port.REF).read().strip()
     found = {}
@@ -41,9 +47,12 @@ def divergences():
         if theme is None or mine is None:
             found[plugin_path] = ['! only in the %s' % ('plugin' if theme is None else 'theme')]
             continue
-        lines = [line for line in difflib.unified_diff(port.transform(theme, theme_path).splitlines(),
-                                                       mine.splitlines(), lineterm='', n=0)
-                 if line[:1] in '+-' and not line.startswith(('+++', '---'))]
+        # In the words of the plugin: undone, the renames would make a name forgotten in a port (a setting of the
+        # theme left as it is) read as the theme, and hide it.
+        lines = [line for line in difflib.unified_diff(
+                     port.transform(theme, theme_path).splitlines(), mine.splitlines(), lineterm='', n=0)
+                 if line[:1] in '+-' and not line.startswith(('+++', '---'))
+                 and (comments or not COMMENT.match(line[1:]))]
         if lines:
             found[plugin_path] = lines
     return found
@@ -60,7 +69,7 @@ def main():
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
-    actual = write(divergences())
+    actual = write(divergences('--comments' in sys.argv))
     declared = open(DECLARED, encoding='utf-8').read() if os.path.exists(DECLARED) else ''
     if '--update' in sys.argv:
         if actual != declared:
