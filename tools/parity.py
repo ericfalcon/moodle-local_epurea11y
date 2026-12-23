@@ -16,7 +16,8 @@ or a change of the plugin not declared. A change made on purpose is declared wit
 tools/divergences.txt shows it in its pull request.
 
 Usage: tools/parity.py <checkout of moodle-theme_epure with its history> [--update] [--comments]
-Exit status: 0 alike, 1 different from the declaration (or the declaration written again with --update).
+Exit status: 0 alike, 1 different from the declaration (or the declaration written again with --update). A theme gone
+further than the reference (a port not made yet) is a warning, not an error.
 """
 import difflib
 import os
@@ -65,10 +66,31 @@ def write(found):
     return text
 
 
+def behind():
+    """The commits of the theme since the reference that change the files of the guide: a port not made yet.
+
+    The parity holds against the theme as it was at the last port; a theme gone further is not an error (the port of
+    the next night carries it), but it is said, on the CI and in a release.
+    """
+    ref = open(port.REF).read().strip()
+    commits = port.git('rev-list', '--count', '%s..HEAD' % ref, '--', *port.FILES.keys(), check=False).strip()
+    count = int(commits or 0)
+    if count:
+        text = ('The port is behind the theme Épure: %d commit(s) of the theme change the files of the guide since %s '
+                '(tools/theme_epure.ref). The workflow « Port from Épure » carries them.' % (count, ref[:12]))
+        print('::warning title=Port behind the theme::%s' % text)
+        summary = os.environ.get('GITHUB_STEP_SUMMARY')
+        if summary:
+            open(summary, 'a', encoding='utf-8').write('> [!WARNING]\n> %s\n' % text)
+    return count
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
+    if '--update' not in sys.argv:
+        behind()
     actual = write(divergences('--comments' in sys.argv))
     declared = open(DECLARED, encoding='utf-8').read() if os.path.exists(DECLARED) else ''
     if '--update' in sys.argv:
