@@ -20,6 +20,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The plugin differs from the theme Épure only where tools/divergences.txt says so: a name forgotten in a port (a
+  # setting, an address, a table) or a change of the theme lost fails here, when no test of the plugin would see it.
+  parity:
+    name: Parity with the theme Épure
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+        with:
+          path: plugin
+      - name: Check out the theme Épure with its history
+        uses: actions/checkout@v4
+        with:
+          repository: ericfalcon/moodle-theme_epure
+          ref: main
+          fetch-depth: 0
+          path: theme
+      - name: Compare with the theme at the commit of tools/theme_epure.ref
+        run: python3 plugin/tools/parity.py theme
+
   # The jobs to run, from .github/ci-matrix.yml: the quick one on a push, all of them otherwise.
   plan:
     runs-on: ubuntu-24.04
