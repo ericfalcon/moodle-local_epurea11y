@@ -85,12 +85,15 @@ jobs:
             echo '::warning::JavaScript in conflict: build it by hand once settled (npx grunt amd).'
             exit 0
           fi
-          cp -r plugin moodle/local/epurea11y
-          rm -rf moodle/local/epurea11y/.git
+          # Moodle 5.1 and later keep their code in public/.
+          dir=local/epurea11y
+          [ -d moodle/public ] && dir=public/local/epurea11y
+          cp -r plugin "moodle/$dir"
+          rm -rf "moodle/$dir/.git"
           cd moodle
           npm ci --no-audit --no-fund
-          npx grunt amd --root=local/epurea11y
-          cp local/epurea11y/amd/build/* ../plugin/amd/build/
+          npx grunt amd --root="$dir"
+          cp "$dir"/amd/build/* ../plugin/amd/build/
 
       - name: Open the pull request
         if: steps.port.outputs.status != '0'
