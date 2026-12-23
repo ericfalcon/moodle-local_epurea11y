@@ -182,8 +182,21 @@ final class accessibility_scores_test extends \advanced_testcase {
         // The download of the section: each course, the lowest score first, with its category and its mistakes.
         $this->assertStringContainsString('scores_download.php', $export['download']);
         $rows = array_map([accessibility_scores::class, 'download_row'], array_values(accessibility_scores::latest()));
-        $this->assertSame(['course', 'category', 'score', 'blocking', 'serious', 'minor', 'read'], array_keys($rows[0]));
+        $this->assertSame(
+            ['shortname', 'course', 'category', 'score', 'blocking', 'serious', 'minor', 'read'],
+            array_keys($rows[0])
+        );
         $this->assertSame('With a mistake', $rows[0]['course']);
+        $course = get_course($mistake->id);
+        $this->assertSame($course->shortname, $rows[0]['shortname']);
+        $this->assertSame($course->shortname, $export['courses'][0]['shortname']);
+        // With the campus of the courses, for the whole platform of IOMAD: its column after the course.
+        $row = accessibility_scores::download_row(
+            accessibility_scores::latest()[$mistake->id],
+            [$mistake->id => 'Clinique du Parc']
+        );
+        $this->assertSame(['shortname', 'course', 'campus', 'category'], array_slice(array_keys($row), 0, 4));
+        $this->assertSame('Clinique du Parc', $row['campus']);
         $this->assertSame('Health', $rows[0]['category']);
         $this->assertSame($score, $rows[0]['score']);
         $this->assertSame(1, $rows[0]['blocking']);
