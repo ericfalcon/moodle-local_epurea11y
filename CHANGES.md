@@ -1,5 +1,16 @@
 # Changes
 
+## 1.59.7 (2026-12-23)
+
+- The plugin now takes the number of the version of the theme Épure whose guide « Accessibility of the course » it
+  carries: 1.59.7, as Épure 1.59.7.
+- The scores of accessibility: the courses with the lowest scores show their short name before their name, and the
+  path of their category (« Campus Albi / Bloc 2 »); the categories, their path. With IOMAD, a column gives the company
+  of each course and of each category. The download has the short name too, and the company with IOMAD. The names with
+  « & » no longer show « &amp; » in the list of the categories.
+- The guide « Accessibility of the course »: the three choices to mark a table (header, layout, as it is) are 24 pixels
+  wide (WCAG 2.5.8), and its bar « Save » and « Cancel » stays within the screen of a phone (it went 8 pixels past it).
+
 ## 1.0.2 (2026-12-07)
 
 - Published for each version of Moodle, 4.5 to 5.3, with a version number of its own, rising with the version of
