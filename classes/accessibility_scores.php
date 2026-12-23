@@ -187,12 +187,7 @@ class accessibility_scores {
      * The last score known of each course of a scope, with its course and its category.
      *
      * @param int $categoryid Category, 0 for all.
-<<<<<<< plugin
-     * @return \stdClass[] By course: courseid, fullname, category, score, blocking, serious, minor, timecomputed.
-=======
-     * @param int $companyid IOMAD company, 0 for the whole platform.
      * @return \stdClass[] By course: courseid, shortname, fullname, category, score, blocking, serious, minor, timecomputed.
->>>>>>> theme now
      */
     public static function latest(int $categoryid = 0): array {
         global $DB;
@@ -282,7 +277,7 @@ class accessibility_scores {
         // The courses with the lowest scores, to look at first.
         // On the dashboard of the whole platform of IOMAD, the campus of each course and of each category: the courses
         // and the categories of several companies often have the same names.
-        $showcampus = !$companyid && iomad::installed();
+        $showcampus = iomad::installed();
         $lowest = array_filter(array_slice($latest, 0, self::TOP), fn($r) => (int) $r->score < 100);
         $campuses = $showcampus ? iomad::course_companies(array_map(fn($r) => (int) $r->courseid, $lowest)) : [];
         $courses = [];
@@ -293,7 +288,7 @@ class accessibility_scores {
                 'shortname' => format_string($record->shortname, true, ['context' => $context, 'escape' => false]),
                 'name' => format_string($record->fullname, true, ['context' => $context, 'escape' => false]),
                 'campus' => $campuses[(int) $record->courseid] ?? '',
-                'category' => management::category_path((int) $record->category),
+                'category' => self::category_path((int) $record->category),
                 'url' => course_accessibility::url((int) $record->courseid)->out(false),
                 'score' => (int) $record->score,
                 'blocking' => (int) $record->blocking,
@@ -309,7 +304,7 @@ class accessibility_scores {
         $categorycampuses = $showcampus ? iomad::category_companies(array_keys($bycategory)) : [];
         foreach ($bycategory as $id => $records) {
             // By its path: several categories often have the same name.
-            $name = management::category_path($id);
+            $name = self::category_path($id);
             if ($name === '') {
                 continue;
             }
@@ -439,7 +434,7 @@ class accessibility_scores {
             'shortname' => format_string($record->shortname, true, ['context' => $context, 'escape' => false]),
             'course' => format_string($record->fullname, true, ['context' => $context, 'escape' => false]),
             'campus' => $campuses[(int) $record->courseid] ?? '',
-            'category' => management::category_path((int) $record->category),
+            'category' => self::category_path((int) $record->category),
             'score' => (int) $record->score,
             'blocking' => (int) $record->blocking,
             'serious' => (int) $record->serious,
@@ -478,5 +473,33 @@ class accessibility_scores {
             $choices[] = ['value' => (int) $id, 'name' => $name, 'selected' => (int) $id === $categoryid];
         }
         return $choices;
+    }
+
+    /**
+     * The path of a category, from the top category, its names not escaped (the templates and the downloads escape
+     * them, once): several categories, and several courses, often have the same name, and the path tells them apart.
+     *
+     * @param int $categoryid Category.
+     * @return string Empty for a category that does not exist any more.
+     */
+    public static function category_path(int $categoryid): string {
+        global $DB;
+        // Read in the table, not with core_course_category::get(): IOMAD 4.5 filters the categories there by company,
+        // with a debugging message when several companies have no category.
+        $path = $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
+        if ($path === false) {
+            return '';
+        }
+        $ids = array_map('intval', array_filter(explode('/', (string) $path)));
+        $records = $DB->get_records_list('course_categories', 'id', $ids, '', 'id, name');
+        $names = [];
+        foreach ($ids as $id) {
+            if (isset($records[$id])) {
+                $context = \context_coursecat::instance($id, IGNORE_MISSING);
+                $options = ['context' => $context ?: \context_system::instance(), 'escape' => false];
+                $names[] = format_string($records[$id]->name, true, $options);
+            }
+        }
+        return implode(' / ', $names);
     }
 }
