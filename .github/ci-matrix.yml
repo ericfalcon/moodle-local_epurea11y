@@ -16,3 +16,6 @@ include:
   - { branch: MOODLE_405_STABLE, php: '8.3', theme: moove }
   - { branch: MOODLE_405_STABLE, php: '8.3', theme: pimenko }
   - { branch: MOODLE_405_STABLE, php: '8.3', theme: classic }
+  # IOMAD 4.5, the Moodle of the companies: the scores of accessibility by company
+  # (tests/behat/scores_iomad.feature, tests/accessibility_scores_test.php).
+  - { branch: IOMAD_405_STABLE, php: '8.3', repo: 'https://github.com/iomad/iomad.git' }
