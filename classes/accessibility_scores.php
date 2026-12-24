@@ -174,13 +174,52 @@ class accessibility_scores {
      */
     protected static function scope(string $column, int $categoryid): array {
         global $DB;
+        $sql = '';
+        $params = [];
+        $courses = self::visible_courses();
+        if ($courses === []) {
+            return [' AND 1 = 0', []];
+        }
+        if ($courses !== null) {
+            [$insql, $params] = $DB->get_in_or_equal($courses, SQL_PARAMS_NAMED, 'scopecourse');
+            $sql = " AND {$column} {$insql}";
+        }
         if (!$categoryid) {
-            return ['', []];
+            return [$sql, $params];
         }
         $path = (string) $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
-        $sql = " AND {$column} IN (SELECT sc.id FROM {course} sc JOIN {course_categories} scc ON scc.id = sc.category
+        $sql .= " AND {$column} IN (SELECT sc.id FROM {course} sc JOIN {course_categories} scc ON scc.id = sc.category
                                     WHERE scc.id = :scopecategory OR " . $DB->sql_like('scc.path', ':scopepath') . ')';
-        return [$sql, ['scopecategory' => $categoryid, 'scopepath' => $DB->sql_like_escape($path) . '/%']];
+        return [$sql, $params + ['scopecategory' => $categoryid, 'scopepath' => $DB->sql_like_escape($path) . '/%']];
+    }
+
+    /**
+     * Whether the current user sees the scores of the whole platform of IOMAD, with the campus of each course.
+     *
+     * @return bool False without IOMAD.
+     */
+    public static function whole_iomad(): bool {
+        return iomad::installed() && self::visible_courses() === null;
+    }
+
+    /**
+     * The courses whose scores the current user sees. Without IOMAD, all of them. With IOMAD, a user who belongs to
+     * companies sees the courses of their companies only, whatever capabilities they were given, even on the whole
+     * site: what decides is the company, not the capability. The whole platform is for the administrators of the site,
+     * and for those who see all the companies (block/iomad_company_admin:company_view_all) and belong to none.
+     *
+     * @return int[]|null Ids of the courses; null for all of them.
+     */
+    public static function visible_courses(): ?array {
+        global $USER;
+        if (!iomad::installed() || is_siteadmin()) {
+            return null;
+        }
+        $companies = iomad::user_companies((int) $USER->id);
+        if ($companies) {
+            return iomad::company_courses($companies);
+        }
+        return has_capability('block/iomad_company_admin:company_view_all', \context_system::instance()) ? null : [];
     }
 
     /**
@@ -276,8 +315,9 @@ class accessibility_scores {
 
         // The courses with the lowest scores, to look at first.
         // On the dashboard of the whole platform of IOMAD, the campus of each course and of each category: the courses
-        // and the categories of several companies often have the same names.
-        $showcampus = iomad::installed();
+        // and the categories of several companies often have the same names. Not for a user of companies, who sees
+        // the courses of their companies only.
+        $showcampus = self::whole_iomad();
         $lowest = array_filter(array_slice($latest, 0, self::TOP), fn($r) => (int) $r->score < 100);
         $campuses = $showcampus ? iomad::course_companies(array_map(fn($r) => (int) $r->courseid, $lowest)) : [];
         $courses = [];

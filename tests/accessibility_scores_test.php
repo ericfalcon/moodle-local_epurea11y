@@ -302,4 +302,55 @@ final class accessibility_scores_test extends \advanced_testcase {
         $this->setUser($manager);
         $this->assertNull(accessibility_scores::export($now)['health']);
     }
+
+    /**
+     * With IOMAD, the scores of the courses of their companies only for a user of companies, whatever their
+     * capabilities, even given on the whole site; the whole platform for the administrator, with the campuses.
+     */
+    public function test_iomad_companies(): void {
+        global $DB;
+        if (!iomad::installed()) {
+            $this->markTestSkipped('IOMAD is not installed.');
+        }
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $ours = $generator->create_course(['fullname' => 'Ours']);
+        $theirs = $generator->create_course(['fullname' => 'Theirs']);
+        $generator->create_course(['fullname' => 'Of no company']);
+        foreach ([[1, $ours], [2, $theirs]] as [$companyid, $course]) {
+            $DB->insert_record(iomad::table('company_course'), (object) ['companyid' => $companyid,
+                'courseid' => $course->id, 'departmentid' => 0]);
+        }
+        $now = 1794787200 + DAYSECS;
+        accessibility_scores::compute($now);
+
+        $this->setAdminUser();
+        $this->assertNull(accessibility_scores::visible_courses());
+        $this->assertCount(3, accessibility_scores::latest());
+        $this->assertTrue(accessibility_scores::export($now)['showcampus']);
+
+        // A manager of the first company, who may see the scores and, by mistake, all the companies, on the whole site.
+        $manager = $generator->create_user();
+        $DB->insert_record(iomad::table('company_users'), (object) ['companyid' => 1, 'userid' => $manager->id,
+            'managertype' => 1, 'departmentid' => 0]);
+        $roleid = $generator->create_role();
+        assign_capability('local/epurea11y:viewscores', CAP_ALLOW, $roleid, \context_system::instance());
+        assign_capability('block/iomad_company_admin:company_view_all', CAP_ALLOW, $roleid, \context_system::instance());
+        $generator->role_assign($roleid, $manager->id);
+        $this->setUser($manager);
+        $this->assertSame([(int) $ours->id], accessibility_scores::visible_courses());
+        $this->assertSame([(int) $ours->id], array_keys(accessibility_scores::latest()));
+        $export = accessibility_scores::export($now);
+        $this->assertFalse($export['showcampus']);
+        $this->assertSame(1, (int) array_sum(array_column(accessibility_scores::trend($now), 'courses')));
+
+        // Of no company: the whole platform when they see all the companies, nothing otherwise.
+        $DB->delete_records(iomad::table('company_users'), ['userid' => $manager->id]);
+        $this->assertNull(accessibility_scores::visible_courses());
+        unassign_capability('block/iomad_company_admin:company_view_all', $roleid);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->setUser($manager);
+        $this->assertSame([], accessibility_scores::visible_courses());
+        $this->assertSame([], accessibility_scores::latest());
+    }
 }
