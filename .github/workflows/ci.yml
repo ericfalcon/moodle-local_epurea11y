@@ -126,6 +126,56 @@ jobs:
           sudo locale-gen en_AU.UTF-8
           echo "NVM_DIR=$HOME/.nvm" >> $GITHUB_ENV
 
+      # IOMAD: its themes declare third-party files they do not ship (amd/src/bootstrap/, amd/src/index.js), which
+      # stops moodle-plugin-ci (grunt ignorefiles); they are added, empty, to a local clone, installed from there.
+      # The index of auth_iomadoidc (IOMAD 5.2) gets the prefix of the tables, for PHPUnit and Behat to install side by side,
+      # and tool_checklearningrecords (IOMAD 5.1, 5.2) the string it uses without defining it.
+      - name: Prepare IOMAD
+        if: ${{ matrix.repo }}
+        run: |
+          git clone -q --depth 1 --branch "${{ matrix.branch }}" "${{ matrix.repo }}" iomad-src
+          python3 - <<'PY'
+          import glob, os, re
+          for xml in glob.glob('iomad-src/**/thirdpartylibs.xml', recursive=True):
+              base = os.path.dirname(xml)
+              for location in re.findall(r'<location>\s*([^<]+?)\s*</location>', open(xml, encoding='utf-8').read()):
+                  path = os.path.join(base, location)
+                  if '*' in location or os.path.exists(path):
+                      continue
+                  print('Missing in IOMAD, added empty:', path)
+                  if location.endswith('/'):
+                      os.makedirs(path, exist_ok=True)
+                      open(os.path.join(path, '.gitkeep'), 'w').close()
+                  else:
+                      os.makedirs(os.path.dirname(path), exist_ok=True)
+                      open(path, 'w').close()
+          # IOMAD 5.2: auth_iomadoidc names an index without the prefix of the tables, which PHPUnit and Behat share.
+          for php in glob.glob('iomad-src/**/auth/iomadoidc/db/*.php', recursive=True):
+              code = open(php, encoding='utf-8').read()
+              fixed = code.replace("CREATE UNIQUE INDEX idx_iomadoidc_unique ON",
+                                   "CREATE UNIQUE INDEX ' . $DB->get_prefix() . 'iomadoidc_uniq ON")
+              if fixed != code:
+                  print('Index of auth_iomadoidc prefixed:', php)
+                  open(php, 'w', encoding='utf-8').write(fixed)
+          # IOMAD 5.1 and 5.2: tool_checklearningrecords uses a string it does not define, during the install of Behat.
+          for lang in glob.glob('iomad-src/**/tool/checklearningrecords/lang/en/tool_checklearningrecords.php', recursive=True):
+              code = open(lang, encoding='utf-8').read()
+              if "'brokendetails'" not in code:
+                  print('String brokendetails added:', lang)
+                  open(lang, 'a', encoding='utf-8').write("$string['brokendetails'] = 'Records still broken: {$a}';\n")
+          PY
+          # The Behat contexts of the plugins of IOMAD are left out: several stop Behat (auth_iomadsaml2's is not
+          # compatible on IOMAD 4.5, tool_iomadpolicy's defines again a step of tool_policy, local_iomadcustompage's
+          # generator is loaded before the class it extends); the scenarios of the plugin use none of their steps.
+          find iomad-src -type d -path '*/tests/behat' | while read -r dir; do
+            case "${dir#iomad-src/}" in
+              *iomad*) echo "Behat of IOMAD left out: $dir"; rm -rf "$dir" ;;
+            esac
+          done
+          git -C iomad-src add -A
+          git -C iomad-src -c user.name=CI -c user.email=ci@example.com commit -q -m "CI: directory of theme_iomad" || true
+          echo "IOMAD_LOCAL=file://$GITHUB_WORKSPACE/iomad-src" >> "$GITHUB_ENV"
+
       # The theme of the job, from its public repository, its own scenarios left out (they are run in its repository):
       # Épure from its main, Boost Union, Moove and Pimenko from the branch of the version of Moodle (Moove has no branch
       # for Moodle 5.3 yet: its main is for it). Classic is in Moodle up to 5.2; from 5.3, out of it, it is the plugin
@@ -169,6 +219,7 @@ jobs:
         env:
           DB: ${{ matrix.db || 'pgsql' }}
           MOODLE_BRANCH: ${{ matrix.branch }}
+          MOODLE_REPO: ${{ env.IOMAD_LOCAL || 'https://github.com/moodle/moodle.git' }}
 
       # Moove shows icons Moodle has deprecated: Behat would fail on every page, whatever the plugin does. Behat set up
       # again without the check of the icons, for Moove only.
@@ -203,9 +254,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci mustache
 
-      # The JavaScript built (amd/build) the same as its sources (amd/src), linted.
+      # The JavaScript built (amd/build) the same as its sources (amd/src), linted. Not on IOMAD: its themes copy Boost's
+      # Behat features under the same names, which gherkinlint refuses; the code of the plugin is linted on the Moodle jobs.
       - name: Grunt
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !matrix.repo }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
       - name: PHPUnit tests
@@ -217,4 +269,4 @@ jobs:
         run: >-
           moodle-plugin-ci behat --profile chrome --dump
           --suite ${{ (matrix.theme && matrix.theme != 'epure') && matrix.theme || 'default' }}
-          --tags '${{ matrix.theme == 'epure' && '@local_epurea11y' || '@local_epurea11y&&~@local_epurea11y_theme' }}'
+          --tags '${{ matrix.repo && '@local_epurea11y_iomad' || (matrix.theme == 'epure' && '@local_epurea11y' || '@local_epurea11y&&~@local_epurea11y_theme') }}'
