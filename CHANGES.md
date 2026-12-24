@@ -1,5 +1,15 @@
 # Changes
 
+## 1.59.8 (2026-12-24)
+
+- The corrections that the guide « Accessibility of the course » writes into the course (text alternatives, frames,
+  tables, links, titles, colours, lists) are written as a change made by hand: the time of the change of the activity,
+  section, book chapter or course is updated, the page and the book get a new revision, and Moodle's events of a change
+  are triggered (course_updated, course_section_updated, course_module_updated, chapter_updated), so that the logs, the
+  caches and the Moodle app see them. As Épure 1.59.8.
+- The port of the guide from the theme is checked by the continuous integration: the plugin may differ from the theme
+  only as tools/divergences.txt declares, and a warning says when the theme has gone further than the last port.
+
 ## 1.59.7 (2026-12-23)
 
 - The plugin now takes the number of the version of the theme Épure whose guide « Accessibility of the course » it
