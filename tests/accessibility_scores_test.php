@@ -317,9 +317,23 @@ final class accessibility_scores_test extends \advanced_testcase {
         $ours = $generator->create_course(['fullname' => 'Ours']);
         $theirs = $generator->create_course(['fullname' => 'Theirs']);
         $generator->create_course(['fullname' => 'Of no company']);
-        foreach ([[1, $ours], [2, $theirs]] as [$companyid, $course]) {
+        // Two companies, each with its category and its top department, as IOMAD makes them: IOMAD reads them when it
+        // filters the categories of a user of a company.
+        $companies = [];
+        foreach ([['Alpha', $ours], ['Beta', $theirs]] as [$name, $course]) {
+            $category = $generator->create_category(['name' => $name]);
+            $columns = $DB->get_columns(iomad::table('company'));
+            $company = (object) ['name' => $name, 'shortname' => strtolower($name), 'city' => 'Lyon', 'country' => 'FR',
+                'theme' => 'iomad', 'headingcolor' => '', 'linkcolor' => '', 'maincolor' => '', 'customcss' => ''];
+            $company->{isset($columns['coursecategoryid']) ? 'coursecategoryid' : 'category'} = $category->id;
+            $companyid = $DB->insert_record(iomad::table('company'), $company);
+            $department = ['name' => $name, 'shortname' => $company->shortname];
+            $department += iomad::renamed() ? ['companyid' => $companyid, 'parentid' => 0]
+                : ['company' => $companyid, 'parent' => 0];
+            $departmentid = $DB->insert_record(iomad::table('department'), (object) $department);
             $DB->insert_record(iomad::table('company_course'), (object) ['companyid' => $companyid,
-                'courseid' => $course->id, 'departmentid' => 0]);
+                'courseid' => $course->id, 'departmentid' => $departmentid]);
+            $companies[] = [$companyid, $departmentid];
         }
         $now = 1794787200 + DAYSECS;
         accessibility_scores::compute($now);
@@ -331,8 +345,8 @@ final class accessibility_scores_test extends \advanced_testcase {
 
         // A manager of the first company, who may see the scores and, by mistake, all the companies, on the whole site.
         $manager = $generator->create_user();
-        $DB->insert_record(iomad::table('company_users'), (object) ['companyid' => 1, 'userid' => $manager->id,
-            'managertype' => 1, 'departmentid' => 0]);
+        $DB->insert_record(iomad::table('company_users'), (object) ['companyid' => $companies[0][0],
+            'userid' => $manager->id, 'managertype' => 1, 'departmentid' => $companies[0][1]]);
         $roleid = $generator->create_role();
         assign_capability('local/epurea11y:viewscores', CAP_ALLOW, $roleid, \context_system::instance());
         assign_capability('block/iomad_company_admin:company_view_all', CAP_ALLOW, $roleid, \context_system::instance());
