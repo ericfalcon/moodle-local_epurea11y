@@ -1,5 +1,13 @@
 # Changes
 
+## 1.59.9 (2026-12-24)
+
+- With IOMAD, the scores of accessibility are shown by company: a user who belongs to companies (a company manager…)
+  sees the courses of their companies only, without the column of the company, whatever capabilities they were given,
+  even on the whole site; the whole platform is for the administrators of the site and for those who see all the
+  companies without belonging to one. The download follows. Tested on IOMAD 4.5 to 5.2 by the continuous integration.
+- The same number as Épure 1.59.9, whose changes do not touch the guide.
+
 ## 1.59.8 (2026-12-24)
 
 - The corrections that the guide « Accessibility of the course » writes into the course (text alternatives, frames,
