@@ -249,7 +249,7 @@ class content_alt {
                     $done++;
                 }
                 if ($changed) {
-                    $DB->set_field($field['table'], $field['field'], $html, ['id' => $field['id']]);
+                    self::write($course, $field, $html);
                 }
             }
         }
@@ -258,6 +258,57 @@ class content_alt {
             course_accessibility::forget((int) $course->id);
         }
         return $done;
+    }
+
+    /**
+     * Writes a text changed by the guide as Moodle writes it when a teacher changes it by hand: the time of the change,
+     * the revision of a page or a book (the addresses of their files and what the mobile app keeps), and the event of
+     * the place, so that the logs keep a trace of the change and the caches and the mobile app take the new text.
+     *
+     * @param \stdClass $course Course.
+     * @param array $field Text ({@see self::fields()}).
+     * @param string $html New text.
+     */
+    public static function write(\stdClass $course, array $field, string $html): void {
+        global $DB;
+        $now = time();
+        $record = ['id' => $field['id'], $field['field'] => $html];
+        if (array_key_exists('timemodified', $DB->get_columns($field['table']))) {
+            $record['timemodified'] = $now;
+        }
+        if ($field['table'] === 'page') {
+            $record['revision'] = (int) $DB->get_field('page', 'revision', ['id' => $field['id']]) + 1;
+        }
+        $DB->update_record($field['table'], (object) $record);
+
+        $context = $field['context'];
+        if ($field['table'] === 'course') {
+            \core\event\course_updated::create([
+                'objectid' => (int) $course->id,
+                'context' => $context,
+                'other' => ['shortname' => $course->shortname, 'fullname' => $course->fullname,
+                    'updatedfields' => ['summary' => $html]],
+            ])->trigger();
+            return;
+        }
+        if ($field['table'] === 'course_sections') {
+            \core\event\course_section_updated::create([
+                'objectid' => (int) $field['id'],
+                'courseid' => (int) $course->id,
+                'context' => $context,
+                'other' => ['sectionnum' => (int) $DB->get_field('course_sections', 'section', ['id' => $field['id']])],
+            ])->trigger();
+            return;
+        }
+        $cm = get_fast_modinfo($course, -1)->get_cm($context->instanceid);
+        if ($field['table'] === 'book_chapters') {
+            // As the editing of a chapter: the revision of the book, and the event of the chapter.
+            $book = $DB->get_record('book', ['id' => $cm->instance], '*', MUST_EXIST);
+            $DB->update_record('book', (object) ['id' => $book->id, 'revision' => $book->revision + 1, 'timemodified' => $now]);
+            $chapter = $DB->get_record('book_chapters', ['id' => $field['id']], '*', MUST_EXIST);
+            \mod_book\event\chapter_updated::create_from_chapter($book, $context, $chapter)->trigger();
+        }
+        \core\event\course_module_updated::create_from_cm($cm)->trigger();
     }
 
     /**
