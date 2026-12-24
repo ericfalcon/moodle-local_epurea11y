@@ -67,6 +67,8 @@ final class content_fix_test extends \advanced_testcase {
         $this->assertSame('Nom | Date', $items['tables'][0]['src']);
         $this->assertCount(1, $items['tables']);
 
+        $DB->set_field('page', 'timemodified', 1000, ['id' => $page->id]);
+        $sink = $this->redirectEvents();
         $done = content_fix::apply($course, $parts, [
             'frames' => [$items['frames'][0]['key'] => 'Vidéo : les gestes « utiles »'],
             'imagelinks' => [$items['imagelinks'][0]['key'] => 'Programme de la formation'],
@@ -74,6 +76,12 @@ final class content_fix_test extends \advanced_testcase {
         ]);
         $expected = array_merge(array_fill_keys(content_fix::KINDS, 0), ['frames' => 1, 'imagelinks' => 1, 'tables' => 1]);
         $this->assertSame($expected, $done);
+        $events = $sink->get_events();
+        $sink->close();
+        // Written as by hand: the time of the change and one event of the activity, for its three corrections.
+        $this->assertGreaterThan(1000, (int) $DB->get_field('page', 'timemodified', ['id' => $page->id]));
+        $updated = array_filter($events, fn($event) => $event instanceof \core\event\course_module_updated);
+        $this->assertCount(1, $updated);
         $this->assertSame(
             '<p><iframe src="https://www.youtube.com/embed/abc" width="560" title="Vidéo : les gestes « utiles »"></iframe></p>'
             . '<p><a href="https://example.org/programme"><img src="@@PLUGINFILE@@/logo.png" alt="Programme de la formation">'
