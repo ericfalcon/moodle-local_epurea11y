@@ -393,7 +393,6 @@ class content_fix {
      * @return int[] Corrected, by kind.
      */
     public static function apply(\stdClass $course, array $parts, array $given): array {
-        global $DB;
         $done = array_fill_keys(self::KINDS, 0);
         foreach ($parts as $part) {
             foreach (content_alt::fields($part, $course) as $field) {
@@ -418,7 +417,7 @@ class content_fix {
                     }
                 }
                 if ($html !== $before) {
-                    $DB->set_field($field['table'], $field['field'], $html, ['id' => $field['id']]);
+                    content_alt::write($course, $field, $html);
                 }
             }
         }
