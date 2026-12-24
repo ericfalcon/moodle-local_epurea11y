@@ -163,6 +163,15 @@ jobs:
               if "'brokendetails'" not in code:
                   print('String brokendetails added:', lang)
                   open(lang, 'a', encoding='utf-8').write("$string['brokendetails'] = 'Records still broken: {$a}';\n")
+          # IOMAD 4.5: local_iomadcustompage puts its category before « themes », absent from the tree of the
+          # administration of a user who is not an administrator (a company manager): Moodle's debugging message fails
+          # PHPUnit and Behat. Added at the end of « appearance », as IOMAD 5.0 does.
+          for php in glob.glob('iomad-src/**/local/iomadcustompage/settings.php', recursive=True):
+              code = open(php, encoding='utf-8').read()
+              fixed = re.sub(r"(new lang_string\('iomadcustompages', 'local_iomadcustompage'\)\)),\s*'themes'\s*\)", r"\1)", code)
+              if fixed != code:
+                  print('Category of local_iomadcustompage added without its sibling:', php)
+                  open(php, 'w', encoding='utf-8').write(fixed)
           PY
           # The Behat contexts of the plugins of IOMAD are left out: several stop Behat (auth_iomadsaml2's is not
           # compatible on IOMAD 4.5, tool_iomadpolicy's defines again a step of tool_policy, local_iomadcustompage's
