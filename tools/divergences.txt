@@ -76,9 +76,7 @@
 -        return $own !== '' ? $own === 'show' : get_config('local_epurea11y', 'enabled') === '1';
 +        return course_accessibility::enabled();
 -    protected static function scope(string $column, int $categoryid, int $companyid): array {
--        global $DB;
--        $sql = '';
--        $params = [];
++    protected static function scope(string $column, int $categoryid): array {
 -        if ($categoryid) {
 -            $path = (string) $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
 -            $sql .= " AND {$column} IN (SELECT sc.id FROM {course} sc JOIN {course_categories} scc ON scc.id = sc.category
@@ -91,15 +89,35 @@
 -            $params += ['scopecompany' => $companyid];
 -        }
 -        return [$sql, $params];
-+    protected static function scope(string $column, int $categoryid): array {
-+        global $DB;
++        $courses = self::visible_courses();
++        if ($courses === []) {
++            return [' AND 1 = 0', []];
++        }
++        if ($courses !== null) {
++            [$insql, $params] = $DB->get_in_or_equal($courses, SQL_PARAMS_NAMED, 'scopecourse');
++            $sql = " AND {$column} {$insql}";
++        }
 +        if (!$categoryid) {
-+            return ['', []];
++            return [$sql, $params];
 +        }
 +        $path = (string) $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
-+        $sql = " AND {$column} IN (SELECT sc.id FROM {course} sc JOIN {course_categories} scc ON scc.id = sc.category
++        $sql .= " AND {$column} IN (SELECT sc.id FROM {course} sc JOIN {course_categories} scc ON scc.id = sc.category
 +                                    WHERE scc.id = :scopecategory OR " . $DB->sql_like('scc.path', ':scopepath') . ')';
-+        return [$sql, ['scopecategory' => $categoryid, 'scopepath' => $DB->sql_like_escape($path) . '/%']];
++        return [$sql, $params + ['scopecategory' => $categoryid, 'scopepath' => $DB->sql_like_escape($path) . '/%']];
++    }
++    public static function whole_iomad(): bool {
++        return iomad::installed() && self::visible_courses() === null;
++    }
++    public static function visible_courses(): ?array {
++        global $USER;
++        if (!iomad::installed() || is_siteadmin()) {
++            return null;
++        }
++        $companies = iomad::user_companies((int) $USER->id);
++        if ($companies) {
++            return iomad::company_courses($companies);
++        }
++        return has_capability('block/iomad_company_admin:company_view_all', \context_system::instance()) ? null : [];
 -    public static function latest(int $categoryid = 0, int $companyid = 0): array {
 -        global $DB;
 -        [$scope, $params] = self::scope('s.courseid', $categoryid, $companyid);
@@ -117,7 +135,7 @@
 +    public static function export(int $now, int $categoryid = 0): array {
 +        $latest = self::latest($categoryid);
 -        $showcampus = !$companyid && iomad::installed();
-+        $showcampus = iomad::installed();
++        $showcampus = self::whole_iomad();
 -                'category' => management::category_path((int) $record->category),
 +                'category' => self::category_path((int) $record->category),
 -            $name = management::category_path($id);
@@ -296,6 +314,23 @@
 
 == classes/iomad.php
 +    protected static $current = null;
++    public static function user_companies(int $userid): array {
++        global $DB;
++        if (!self::installed()) {
++            return [];
++        }
++        $companies = $DB->get_fieldset_select(self::table('company_users'), 'companyid', 'userid = :userid', ['userid' => $userid]);
++        return array_values(array_unique(array_map('intval', $companies)));
++    }
++    public static function company_courses(array $companyids): array {
++        global $DB;
++        if (!$companyids || !self::installed()) {
++            return [];
++        }
++        [$insql, $params] = $DB->get_in_or_equal($companyids, SQL_PARAMS_NAMED);
++        $courses = $DB->get_fieldset_select(self::table('company_course'), 'courseid', "companyid {$insql}", $params);
++        return array_values(array_unique(array_map('intval', $courses)));
++    }
 +        self::$current = null;
 +    }
 +    public static function current_company(): ?\stdClass {
@@ -335,9 +370,9 @@
 -}
 +require_capability('local/epurea11y:viewscores', $context);
 -$latest = array_values(accessibility_scores::latest($categoryid, $companyid));
-+$latest = array_values(accessibility_scores::latest($categoryid));
 -$campuses = !$companyid && iomad::installed()
-+$campuses = iomad::installed()
++$latest = array_values(accessibility_scores::latest($categoryid));
++$campuses = accessibility_scores::whole_iomad()
 
 == statement.php
 +$company = \local_epurea11y\iomad::current_company();
@@ -478,6 +513,59 @@
 -        $this->assertContains(get_string('a11yhealth_read', 'local_epurea11y', (object) ['read' => 2, 'total' => 2]), $health['lines']);
 +        $read = get_string('a11yhealth_read', 'local_epurea11y', (object) ['read' => 2, 'total' => 2]);
 +        $this->assertContains($read, $health['lines']);
++    public function test_iomad_companies(): void {
++        global $DB;
++        if (!iomad::installed()) {
++            $this->markTestSkipped('IOMAD is not installed.');
++        }
++        $this->resetAfterTest();
++        $generator = $this->getDataGenerator();
++        $ours = $generator->create_course(['fullname' => 'Ours']);
++        $theirs = $generator->create_course(['fullname' => 'Theirs']);
++        $generator->create_course(['fullname' => 'Of no company']);
++        $companies = [];
++        foreach ([['Alpha', $ours], ['Beta', $theirs]] as [$name, $course]) {
++            $category = $generator->create_category(['name' => $name]);
++            $columns = $DB->get_columns(iomad::table('company'));
++            $company = (object) ['name' => $name, 'shortname' => strtolower($name), 'city' => 'Lyon', 'country' => 'FR',
++                'theme' => 'iomad', 'headingcolor' => '', 'linkcolor' => '', 'maincolor' => '', 'customcss' => ''];
++            $company->{isset($columns['coursecategoryid']) ? 'coursecategoryid' : 'category'} = $category->id;
++            $companyid = $DB->insert_record(iomad::table('company'), $company);
++            $department = ['name' => $name, 'shortname' => $company->shortname];
++            $department += iomad::renamed() ? ['companyid' => $companyid, 'parentid' => 0]
++                : ['company' => $companyid, 'parent' => 0];
++            $departmentid = $DB->insert_record(iomad::table('department'), (object) $department);
++            $DB->insert_record(iomad::table('company_course'), (object) ['companyid' => $companyid,
++                'courseid' => $course->id, 'departmentid' => $departmentid]);
++            $companies[] = [$companyid, $departmentid];
++        }
++        $now = 1794787200 + DAYSECS;
++        accessibility_scores::compute($now);
++        $this->setAdminUser();
++        $this->assertNull(accessibility_scores::visible_courses());
++        $this->assertCount(3, accessibility_scores::latest());
++        $this->assertTrue(accessibility_scores::export($now)['showcampus']);
++        $manager = $generator->create_user();
++        $DB->insert_record(iomad::table('company_users'), (object) ['companyid' => $companies[0][0],
++            'userid' => $manager->id, 'managertype' => 1, 'departmentid' => $companies[0][1]]);
++        $roleid = $generator->create_role();
++        assign_capability('local/epurea11y:viewscores', CAP_ALLOW, $roleid, \context_system::instance());
++        assign_capability('block/iomad_company_admin:company_view_all', CAP_ALLOW, $roleid, \context_system::instance());
++        $generator->role_assign($roleid, $manager->id);
++        $this->setUser($manager);
++        $this->assertSame([(int) $ours->id], accessibility_scores::visible_courses());
++        $this->assertSame([(int) $ours->id], array_keys(accessibility_scores::latest()));
++        $export = accessibility_scores::export($now);
++        $this->assertFalse($export['showcampus']);
++        $this->assertSame(1, (int) array_sum(array_column(accessibility_scores::trend($now), 'courses')));
++        $DB->delete_records(iomad::table('company_users'), ['userid' => $manager->id]);
++        $this->assertNull(accessibility_scores::visible_courses());
++        unassign_capability('block/iomad_company_admin:company_view_all', $roleid);
++        accesslib_clear_all_caches_for_unit_testing();
++        $this->setUser($manager);
++        $this->assertSame([], accessibility_scores::visible_courses());
++        $this->assertSame([], accessibility_scores::latest());
++    }
 
 == tests/accessibility_statement_test.php
 -    public function test_platform(): void {
