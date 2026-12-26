@@ -38,8 +38,8 @@ $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/epurea11y/scores_download.php'));
 
 $latest = array_values(accessibility_scores::latest($categoryid));
-// The campus of each course, for the whole platform of IOMAD.
-$campuses = iomad::installed()
+// The campus of each course, for the whole platform of IOMAD (not for a user of companies, who sees theirs only).
+$campuses = accessibility_scores::whole_iomad()
     ? iomad::course_companies(array_map(fn($record) => (int) $record->courseid, $latest)) : null;
 $columns = [];
 foreach (array_keys(accessibility_scores::download_row(null, $campuses)) as $column) {
