@@ -248,6 +248,37 @@ class iomad {
     }
 
     /**
+     * The companies a user belongs to.
+     *
+     * @param int $userid User.
+     * @return int[] Ids of the companies.
+     */
+    public static function user_companies(int $userid): array {
+        global $DB;
+        if (!self::installed()) {
+            return [];
+        }
+        $companies = $DB->get_fieldset_select(self::table('company_users'), 'companyid', 'userid = :userid', ['userid' => $userid]);
+        return array_values(array_unique(array_map('intval', $companies)));
+    }
+
+    /**
+     * The courses of companies, as IOMAD gives them to each company (its « Company courses »).
+     *
+     * @param int[] $companyids Companies.
+     * @return int[] Ids of the courses.
+     */
+    public static function company_courses(array $companyids): array {
+        global $DB;
+        if (!$companyids || !self::installed()) {
+            return [];
+        }
+        [$insql, $params] = $DB->get_in_or_equal($companyids, SQL_PARAMS_NAMED);
+        $courses = $DB->get_fieldset_select(self::table('company_course'), 'courseid', "companyid {$insql}", $params);
+        return array_values(array_unique(array_map('intval', $courses)));
+    }
+
+    /**
      * The companies of courses, by their names: on a dashboard of the whole platform, the campus of each course, as two
      * courses of two companies often have the same name. A course of several companies gives their names in a list.
      *

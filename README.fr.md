@@ -53,6 +53,9 @@ correspond, ne revient jamais en arrière.
 
 Les droits : `local/epurea11y:useguide` (voir le guide), `local/epurea11y:confirm` (confirmer un point), donnés aux
 enseignants éditeurs ; `local/epurea11y:viewscores` (les scores de tous les cours), donné aux gestionnaires.
+Avec IOMAD, un utilisateur rattaché à des entreprises ne voit que les scores des cours de ses entreprises, quels que
+soient ses droits ; toute la plateforme, avec l'entreprise de chaque cours, est réservée aux administrateurs du site et à
+ceux qui voient toutes les entreprises (`block/iomad_company_admin:company_view_all`) sans être rattachés à l'une d'elles.
 
 ## Avec le thème Épure, sans perte de données
 
