@@ -51,6 +51,9 @@ number, so that moving to the next version of Moodle, with the archive made for 
 
 Capabilities: `local/epurea11y:useguide` (see the guide) and `local/epurea11y:confirm` (confirm a point), given to
 editing teachers; `local/epurea11y:viewscores` (the scores of all the courses), given to managers.
+With IOMAD, a user who belongs to companies sees the scores of the courses of their companies only, whatever their
+capabilities; the whole platform, with the company of each course, is for the administrators of the site and for those
+who see all the companies (`block/iomad_company_admin:company_view_all`) without belonging to one.
 
 The checklist and the coverage pages hold nothing of the site and are open to all, to be given in a training or to
 auditors; they ask to log in when the site forces it (`forcelogin`).
